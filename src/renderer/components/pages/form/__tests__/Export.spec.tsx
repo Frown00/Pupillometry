@@ -22,7 +22,9 @@ describe('Export', () => {
   });
 
   test('sends the configured task groups and clears them after export', () => {
-    const send = vi.spyOn(IpcService, 'send').mockReturnValue('response');
+    const send = vi
+      .spyOn(IpcService, 'send')
+      .mockReturnValue('pupillometry_response_1');
 
     render(
       <RecoilRoot

@@ -1,5 +1,6 @@
 import { IpcMainEvent, shell } from 'electron';
 import { ChannelNames, IpcChannel, IpcRequest } from '../interfaces';
+import { isAllowedExternalUrl } from '../security';
 
 export interface IShellRequest extends IpcRequest {
   method: 'open';
@@ -22,7 +23,9 @@ export default class ShellChannel implements IpcChannel {
     // Process
     const { options, method } = request;
     if (method === 'open') {
-      if (!options?.href) return;
+      if (!options?.href || !isAllowedExternalUrl(options.href)) {
+        throw new Error('The requested external URL is not allowed');
+      }
       await shell.openExternal(options.href);
     }
   }

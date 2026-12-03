@@ -62,6 +62,7 @@ vi.mock('electron-log', () => ({
   default: {
     info: vi.fn(),
     error: vi.fn(),
+    warn: vi.fn(),
   },
 }));
 
@@ -90,19 +91,23 @@ type WorkflowRequest =
   | IStudyRequest
   | IPupillometryRequest;
 
-const mainEvent = {
-  sender: {
-    send: (channel: string, response: IpcResponseMessage) => {
-      renderer.emit(channel, {}, response);
-    },
+const mainFrame = { url: 'app://index.html' };
+const sender = {
+  mainFrame,
+  send: (channel: string, response: IpcResponseMessage) => {
+    renderer.emit(channel, {}, response);
   },
+};
+const mainEvent = {
+  sender,
+  senderFrame: mainFrame,
 } as unknown as Electron.IpcMainEvent;
 
 function sendRequest(
   channel: string,
   request: WorkflowRequest
 ): Promise<IpcResponseMessage[]> {
-  const responseChannel = `workflow-response-${requestCounter += 1}`;
+  const responseChannel = `${channel}_response_${requestCounter += 1}`;
   request.responseChannel = responseChannel;
   const responses: IpcResponseMessage[] = [];
 
@@ -189,7 +194,10 @@ describe('study workflow integration', () => {
     renderer.removeAllListeners();
     StudyRepository.clear();
     ConfigRepository.create(config);
-    registerIpcChannels({} as Electron.BrowserWindow);
+    registerIpcChannels(
+      { webContents: sender } as Electron.BrowserWindow,
+      'app://index.html'
+    );
   });
 
   afterEach(() => {

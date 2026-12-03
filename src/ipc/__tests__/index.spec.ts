@@ -75,15 +75,19 @@ describe('registerIpcChannels', () => {
   });
 
   test('sends an error response when an async channel handler rejects', async () => {
-    const sender = { send: vi.fn() };
-    const event = { sender } as unknown as IpcMainEvent;
+    const mainFrame = { url: 'app://index.html' };
+    const sender = { send: vi.fn(), mainFrame };
+    const event = { sender, senderFrame: mainFrame } as unknown as IpcMainEvent;
     const request = {
       responseChannel: 'pupillometry_response',
       method: 'export',
       query: {},
     } as IPupillometryRequest;
 
-    registerIpcChannels({} as BrowserWindow);
+    registerIpcChannels(
+      { webContents: sender } as unknown as BrowserWindow,
+      'app://index.html'
+    );
 
     const handler = ipcMain.listeners(ChannelNames.PUPILLOMETRY)[0] as (
       event: IpcMainEvent,
@@ -98,5 +102,56 @@ describe('registerIpcChannels', () => {
       result: null,
       error: 'No study',
     });
+  });
+
+  test('ignores requests from a non-main frame', () => {
+    const mainFrame = { url: 'app://index.html' };
+    const sender = { send: vi.fn(), mainFrame };
+    const event = {
+      sender,
+      senderFrame: { url: 'app://index.html' },
+    } as unknown as IpcMainEvent;
+    const request = {
+      responseChannel: 'pupillometry_response',
+      method: 'export',
+      query: {},
+    } as IPupillometryRequest;
+
+    registerIpcChannels(
+      { webContents: sender } as unknown as BrowserWindow,
+      'app://index.html'
+    );
+
+    const handler = ipcMain.listeners(ChannelNames.PUPILLOMETRY)[0] as (
+      event: IpcMainEvent,
+      request: IPupillometryRequest
+    ) => void;
+    handler(event, request);
+
+    expect(sender.send).not.toHaveBeenCalled();
+  });
+
+  test('ignores requests with an invalid response channel', () => {
+    const mainFrame = { url: 'app://index.html' };
+    const sender = { send: vi.fn(), mainFrame };
+    const event = { sender, senderFrame: mainFrame } as unknown as IpcMainEvent;
+    const request = {
+      responseChannel: 'unexpected_channel',
+      method: 'export',
+      query: {},
+    } as IPupillometryRequest;
+
+    registerIpcChannels(
+      { webContents: sender } as unknown as BrowserWindow,
+      'app://index.html'
+    );
+
+    const handler = ipcMain.listeners(ChannelNames.PUPILLOMETRY)[0] as (
+      event: IpcMainEvent,
+      request: IPupillometryRequest
+    ) => void;
+    handler(event, request);
+
+    expect(sender.send).not.toHaveBeenCalled();
   });
 });

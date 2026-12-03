@@ -42,7 +42,7 @@ export default function Study(props: MatchProps) {
     const responseChannel = IpcService.send('study', request);
     IpcService.on(
       responseChannel,
-      (_, response: IStudyResponse<IStudy | null>) => {
+      (response: IStudyResponse<IStudy | null>) => {
         if (response.state === State.Loading) {
           setLoading(true);
           return;

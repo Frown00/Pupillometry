@@ -80,7 +80,7 @@ describe('NewStudy', () => {
     expect(submitButton.classList.contains('ant-btn-loading')).toBe(true);
 
     act(() => {
-      responseListener({} as Electron.IpcRendererEvent, {
+      responseListener({
         state: State.Error,
         progress: 0,
         result: null,
@@ -116,7 +116,7 @@ describe('NewStudy', () => {
     const [responseChannel, responseListener] = on.mock.calls[0];
 
     act(() => {
-      responseListener({} as Electron.IpcRendererEvent, {
+      responseListener({
         state: State.Done,
         progress: 1,
         result: null,

@@ -34,11 +34,13 @@ export const ChannelNames = {
   STUDY: 'study',
   CONFIG: 'config',
   PUPILLOMETRY: 'pupillometry',
-  SESSION: 'session',
   SHELL: 'shell',
 } as const;
 
-export type Channel = 'study' | 'config' | 'pupillometry' | 'session' | 'shell';
+export type Channel = (typeof ChannelNames)[keyof typeof ChannelNames];
+export type ResponseChannel =
+  | `${Channel}_response`
+  | `${Channel}_response_${number}`;
 
 export enum State {
   Loading = 'loading',

@@ -42,7 +42,7 @@ export default function Config(props: RouteComponentProps) {
       },
     };
     const responseChannel = IpcService.send('config', request);
-    IpcService.on(responseChannel, (_event, response: IConfigResponse) => {
+    IpcService.on(responseChannel, (response: IConfigResponse) => {
       if (response.state === State.Loading) {
         return;
       }

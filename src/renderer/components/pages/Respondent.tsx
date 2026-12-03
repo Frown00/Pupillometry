@@ -53,7 +53,7 @@ export default function Respondent(props: MatchProps) {
     const responseChannel = IpcService.send('study', request);
     IpcService.on(
       responseChannel,
-      (_, response: IStudyResponse<IPupillometryResult | null>) => {
+      (response: IStudyResponse<IPupillometryResult | null>) => {
         if (response.state === State.Loading) {
           setLoading(true);
           return;
@@ -93,7 +93,7 @@ export default function Respondent(props: MatchProps) {
     const responseChannel = IpcService.send('study', request);
     IpcService.on(
       responseChannel,
-      (_, response: IStudyResponse<IPupillometryResult | null>) => {
+      (response: IStudyResponse<IPupillometryResult | null>) => {
         if (response.state === State.Done) {
           const updatedRespondent = response.result;
           if (!updatedRespondent) return;

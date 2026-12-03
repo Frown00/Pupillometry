@@ -14,6 +14,7 @@ import path from 'path';
 import { app, BrowserWindow, shell } from 'electron';
 import log from 'electron-log';
 import { registerIpcChannels } from '../ipc';
+import { isAllowedExternalUrl, isTrustedRendererUrl } from '../ipc/security';
 import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 import FileStore from './store/FileStore';
@@ -71,10 +72,15 @@ const createWindow = async () => {
     icon: getAssetPath('icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
     },
   });
 
-  void mainWindow.loadURL(resolveHtmlPath('index.html')).catch((error: unknown) => {
+  const rendererUrl = resolveHtmlPath('index.html');
+  void mainWindow.loadURL(rendererUrl).catch((error: unknown) => {
     log.error('Failed to load the renderer', error);
   });
 
@@ -96,17 +102,33 @@ const createWindow = async () => {
 
   const menuBuilder = new MenuBuilder(mainWindow);
   menuBuilder.buildMenu();
-  // Open urls in the user's browser
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (isTrustedRendererUrl(url, rendererUrl)) return;
+
+    event.preventDefault();
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url).catch((error: unknown) => {
+        log.error('Failed to open external URL', error);
+      });
+    } else {
+      log.warn('Blocked navigation to an untrusted URL', url);
+    }
+  });
+
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    void shell.openExternal(details.url).catch((error: unknown) => {
-      log.error('Failed to open external URL', error);
-    });
+    if (isAllowedExternalUrl(details.url)) {
+      void shell.openExternal(details.url).catch((error: unknown) => {
+        log.error('Failed to open external URL', error);
+      });
+    } else {
+      log.warn('Blocked opening an untrusted URL', details.url);
+    }
     return { action: 'deny' };
   });
 
   // Init
   FileStore.initialize({ data: { location: getDataPath() } });
-  registerIpcChannels(<BrowserWindow>mainWindow);
+  registerIpcChannels(<BrowserWindow>mainWindow, rendererUrl);
 };
 
 /**

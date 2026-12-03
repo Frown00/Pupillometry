@@ -68,7 +68,7 @@ const AddRespondent = (props: MatchProps) => {
     };
     const responseChannel = IpcService.send('study', request);
 
-    IpcService.on(responseChannel, (_, response: IStudyResponse<IGroup>) => {
+    IpcService.on(responseChannel, (response: IStudyResponse<IGroup>) => {
       if (response.state === State.Loading) {
         const progressPercent = Math.round(response.progress * 100);
         setLoading(true);

@@ -50,9 +50,8 @@ describe('StartingPage', () => {
       throw new Error('Expected study and config response listeners');
     }
 
-    const event = {} as unknown as Electron.IpcRendererEvent;
     act(() => {
-      studyListener(event, {
+      studyListener({
         state: State.Loading,
         progress: 0,
         result: null,
@@ -61,12 +60,12 @@ describe('StartingPage', () => {
     expect(screen.getByText('It may take a while...')).toBeTruthy();
 
     act(() => {
-      studyListener(event, {
+      studyListener({
         state: State.Done,
         progress: 1,
         result: [{ name: 'Study Alpha', groups: [] }],
       });
-      configListener(event, {
+      configListener({
         state: State.Done,
         progress: 1,
         result: {},
