@@ -179,14 +179,26 @@
     "ts-node": "^10.4.0",
     "typescript": "^4.9.5",
     "typescript-eslint": "^8.74.0",
+    "tar": "8.1.2",
     "url-loader": "^4.1.1",
     "vite": "^8.3.8",
     "vitest": "^5.1.2",
     "webpack": "^5.65.0",
     "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^4.9.1",
-    "webpack-dev-server": "^4.15.2",
+    "webpack-dev-middleware": "^8.6.3",
+    "webpack-dev-server": "^6.1.0",
     "webpack-merge": "^5.8.0"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "tar": "8.1.2",
+    "app-builder-lib": {
+      "tar": "8.1.2"
+    },
+    "node-gyp": {
+      "tar": "8.1.2"
+    }
   },
   "dependencies": {
     "@ant-design/icons": "^4.7.0",
