@@ -6,8 +6,13 @@ import PupillometryChannel from './channels/PupillometryChannel';
 import ShellChannel from './channels/ShellChannel';
 import StudyChannel from './channels/StudyChannel';
 import { IpcChannel, IpcRequest, State } from './interfaces';
+import { isValidResponseChannel } from './validChannels';
+import { isTrustedIpcSender } from './security';
 
-export function registerIpcChannels(mainWindow: BrowserWindow) {
+export function registerIpcChannels(
+  mainWindow: BrowserWindow,
+  trustedRendererUrl: string
+) {
   const ipcChannel: IpcChannel[] = [
     new StudyChannel(),
     new ConfigChannel(),
@@ -16,6 +21,24 @@ export function registerIpcChannels(mainWindow: BrowserWindow) {
   ];
   ipcChannel.forEach((channel) => {
     ipcMain.on(channel.getName(), (event, request: IpcRequest) => {
+      if (!isTrustedIpcSender(event, mainWindow, trustedRendererUrl)) {
+        log.warn('Blocked IPC request from an untrusted renderer', {
+          channel: channel.getName(),
+        });
+        return;
+      }
+
+      if (
+        request?.responseChannel &&
+        !isValidResponseChannel(request.responseChannel)
+      ) {
+        log.warn('Blocked IPC request with an invalid response channel', {
+          channel: channel.getName(),
+          responseChannel: request.responseChannel,
+        });
+        return;
+      }
+
       const handleError = (error: unknown) => {
         const errorMessage =
           error instanceof Error ? error.message : String(error);

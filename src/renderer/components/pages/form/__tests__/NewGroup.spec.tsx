@@ -95,7 +95,7 @@ describe('NewGroup', () => {
 
     const [responseChannel, responseListener] = on.mock.calls[0];
     act(() => {
-      responseListener({} as Electron.IpcRendererEvent, {
+      responseListener({
         state: State.Done,
         progress: 1,
         result: { name: 'Group Alpha', isDependant: true, respondents: [] },

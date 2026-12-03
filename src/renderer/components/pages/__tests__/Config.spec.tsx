@@ -68,7 +68,7 @@ describe('Config', () => {
 
     const responseListener = on.mock.calls[0][1];
     act(() => {
-      responseListener({} as Electron.IpcRendererEvent, {
+      responseListener({
         state: State.Done,
         progress: 1,
         result: recommendedConfig,

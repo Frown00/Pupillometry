@@ -35,7 +35,7 @@ export default function StartingPage() {
       },
     };
     const responseChannel = IpcService.send('study', request);
-    IpcService.on(responseChannel, (_, response: IStudyResponse<IStudy[]>) => {
+    IpcService.on(responseChannel, (response: IStudyResponse<IStudy[]>) => {
       if (response.state === State.Loading) {
         setLoading(true);
         return;
@@ -46,7 +46,7 @@ export default function StartingPage() {
       }
     });
     return () => {
-      IpcService.removeAllListeners('study');
+      IpcService.removeAllListeners(responseChannel);
     };
   }, [setLoading, setStudies]);
 
@@ -59,7 +59,7 @@ export default function StartingPage() {
     const responseChannel = IpcService.send('config', request);
     IpcService.on(
       responseChannel,
-      (_, response: IConfigResponse<IConfigMap>) => {
+      (response: IConfigResponse<IConfigMap>) => {
         if (response.state === State.Loading) {
           setLoading(true);
           return;
@@ -91,7 +91,7 @@ export default function StartingPage() {
           },
         };
         const responseChannel = IpcService.send('study', request);
-        IpcService.on(responseChannel, (_, response: IStudyResponse) => {
+        IpcService.on(responseChannel, (response: IStudyResponse) => {
           if (response.state === State.Error) return;
           removeElement(studiesCopy, 'name', record.name);
           setStudies(studiesCopy);

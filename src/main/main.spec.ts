@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => {
     show: vi.fn(),
     minimize: vi.fn(),
     webContents: {
+      on: vi.fn(),
       setWindowOpenHandler: vi.fn(),
     },
   };
@@ -32,6 +33,7 @@ const mocks = vi.hoisted(() => {
     fileStoreInitialize: vi.fn(),
     log: {
       error: vi.fn(),
+      warn: vi.fn(),
       transports: { file: { level: '' } },
     },
     registerIpcChannels: vi.fn(),
@@ -140,6 +142,10 @@ describe('main process startup', () => {
         height: 800,
         webPreferences: {
           preload: expect.stringContaining('preload.js'),
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+          webSecurity: true,
         },
       })
     );
@@ -148,7 +154,10 @@ describe('main process startup', () => {
     expect(mocks.fileStoreInitialize).toHaveBeenCalledWith({
       data: { location: expect.any(String) },
     });
-    expect(mocks.registerIpcChannels).toHaveBeenCalledWith(mocks.window);
+    expect(mocks.registerIpcChannels).toHaveBeenCalledWith(
+      mocks.window,
+      'app://index.html'
+    );
     expect(mocks.buildMenu).toHaveBeenCalledOnce();
 
     mocks.windowListeners.get('ready-to-show')?.();
@@ -249,8 +258,11 @@ describe('main process startup', () => {
     expect(handler({ url: 'https://example.com' })).toEqual({
       action: 'deny',
     });
+    expect(mocks.shellOpenExternal).not.toHaveBeenCalled();
+
+    handler({ url: 'https://github.com/Frown00/Pupillometry' });
     expect(mocks.shellOpenExternal).toHaveBeenCalledWith(
-      'https://example.com'
+      'https://github.com/Frown00/Pupillometry'
     );
   });
 
@@ -262,7 +274,7 @@ describe('main process startup', () => {
     const handler = mocks.window.webContents.setWindowOpenHandler.mock
       .calls[0][0] as (details: { url: string }) => { action: string };
 
-    handler({ url: 'https://example.com' });
+    handler({ url: 'https://github.com/Frown00/Pupillometry' });
 
     await vi.waitFor(() =>
       expect(mocks.log.error).toHaveBeenCalledWith(
@@ -270,6 +282,27 @@ describe('main process startup', () => {
         expect.any(Error)
       )
     );
+  });
+
+  it('blocks untrusted navigation and opens allowlisted HTTPS links externally', async () => {
+    await startMain();
+    const handler = mocks.window.webContents.on.mock.calls.find(
+      ([eventName]) => eventName === 'will-navigate'
+    )?.[1] as (
+      event: { preventDefault: () => void },
+      url: string
+    ) => void;
+    const event = { preventDefault: vi.fn() };
+
+    handler(event, 'https://github.com/Frown00/Pupillometry');
+    expect(event.preventDefault).toHaveBeenCalledOnce();
+    expect(mocks.shellOpenExternal).toHaveBeenCalledWith(
+      'https://github.com/Frown00/Pupillometry'
+    );
+
+    handler(event, 'https://attacker.example/');
+    expect(event.preventDefault).toHaveBeenCalledTimes(2);
+    expect(mocks.shellOpenExternal).toHaveBeenCalledOnce();
   });
 
   it('recreates a closed window on activation and respects platform quit behavior', async () => {

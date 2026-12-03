@@ -17,7 +17,9 @@ describe('TestPage', () => {
   });
 
   test('processes sample data with the selected config and clears its loading state', async () => {
-    const send = vi.spyOn(IpcService, 'send').mockReturnValue('response');
+    const send = vi
+      .spyOn(IpcService, 'send')
+      .mockReturnValue('pupillometry_response_1');
     const on = vi.spyOn(IpcService, 'on').mockImplementation(() => undefined);
     const removeAllListeners = vi
       .spyOn(IpcService, 'removeAllListeners')
@@ -54,7 +56,7 @@ describe('TestPage', () => {
 
     const responseListener = on.mock.calls[0][1];
     act(() => {
-      responseListener({} as Electron.IpcRendererEvent, {
+      responseListener({
         state: State.Done,
         progress: 1,
         result: [],

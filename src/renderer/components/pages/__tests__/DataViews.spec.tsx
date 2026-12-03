@@ -57,7 +57,6 @@ const group: IGroup = {
   respondents: [respondent],
 };
 const study: IStudy = { name: 'Study Alpha', groups: [group] };
-const ipcEvent = {} as Electron.IpcRendererEvent;
 
 function mockIpcService() {
   const send = vi
@@ -97,7 +96,7 @@ describe('study data views', () => {
     if (!listener) throw new Error('Expected the study response listener');
 
     act(() => {
-      listener(ipcEvent, {
+      listener({
         state: State.Done,
         progress: 1,
         result: study,
@@ -176,7 +175,7 @@ describe('study data views', () => {
     if (!readListener) throw new Error('Expected the respondent listener');
 
     act(() => {
-      readListener(ipcEvent, {
+      readListener({
         state: State.Done,
         progress: 1,
         result: respondent,
@@ -205,7 +204,7 @@ describe('study data views', () => {
     const updateListener = on.mock.calls[1]?.[1];
     if (!updateListener) throw new Error('Expected the update listener');
     act(() => {
-      updateListener(ipcEvent, {
+      updateListener({
         state: State.Done,
         progress: 1,
         result: {

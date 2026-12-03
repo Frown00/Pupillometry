@@ -28,7 +28,7 @@ export default function Test() {
 
   useEffect(() => {
     setConfig((prev) => ({ ...prev, name: 'test' }));
-    IpcService.on(responseChannel, (_, response: IPupillometryResponse) => {
+    IpcService.on(responseChannel, (response: IPupillometryResponse) => {
       if (response.state === State.Done) {
         setIsLoading(false);
         setPuilData(response.result[0] ?? null);

@@ -35,7 +35,7 @@ const NewStudy = (props: IProps) => {
       },
     };
     const responseChannel = IpcService.send('study', request);
-    IpcService.on(responseChannel, (_, response) => {
+    IpcService.on(responseChannel, (response) => {
       if (response.state === State.Loading) {
         // setLoading(true);
         return;

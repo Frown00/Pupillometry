@@ -6,13 +6,12 @@ interface PreloadApi {
   getPathForFile(file: File): string;
   ipcRenderer: {
     send(channel: string, value: unknown): void;
-    on(channel: string, listener: (event: unknown, value: unknown) => void): void;
+    on(channel: string, listener: (value: unknown) => void): void;
     once(
       channel: string,
-      listener: (event: unknown, value: unknown) => void
+      listener: (value: unknown) => void
     ): void;
     removeAllListeners(channel: string): void;
-    removeEventListener(channel: string, listener: (...args: unknown[]) => void): void;
   };
 }
 
@@ -86,7 +85,7 @@ describe('preload API', () => {
     expect(electron.ipcRenderer.send).toHaveBeenCalledOnce();
   });
 
-  it('allows base and timestamped response channels and strips extra event arguments', () => {
+  it('only exposes response messages from timestamped response channels', () => {
     const { api, electron } = loadApi();
     const listener = vi.fn();
     const event = { sender: 'private' };
@@ -97,8 +96,11 @@ describe('preload API', () => {
     ) => void;
     wrappedListener(event, 'response', 'ignored');
 
-    expect(listener).toHaveBeenCalledWith(event, 'response');
+    expect(listener).toHaveBeenCalledWith('response');
     expect(() => api.ipcRenderer.on('study_response_invalid', listener)).toThrow(
+      'Trying to use invalid channel'
+    );
+    expect(() => api.ipcRenderer.on('study', listener)).toThrow(
       'Trying to use invalid channel'
     );
   });
@@ -109,15 +111,10 @@ describe('preload API', () => {
 
     api.ipcRenderer.once('config_response', listener);
     api.ipcRenderer.removeAllListeners('config_response');
-    api.ipcRenderer.removeEventListener('pupillometry_response_42', listener);
 
     expect(electron.ipcRenderer.once).toHaveBeenCalledOnce();
     expect(electron.ipcRenderer.removeAllListeners).toHaveBeenCalledWith(
       'config_response'
-    );
-    expect(electron.ipcRenderer.removeListener).toHaveBeenCalledWith(
-      'pupillometry_response_42',
-      listener
     );
     expect(() =>
       api.ipcRenderer.removeAllListeners('shell_response_1x')
