@@ -29,6 +29,7 @@ export interface IIpcRendererApi {
 declare global {
   interface Window {
     api: {
+      getPathForFile(file: File): string;
       ipcRenderer: IIpcRendererApi;
     };
   }

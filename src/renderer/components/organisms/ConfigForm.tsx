@@ -435,8 +435,7 @@ const ConfigForm = (props: IProps) => {
 
   const onFinish = (values: IConfigFormValues) => {
     const update = { ...initialValues, ...values };
-    update['chart.showRejected'] = values['chart.showRejected'];
-    const windows = values['measurement.windows'];
+    const windows = update['measurement.windows'];
     update['measurement.windows'] = Array.isArray(windows)
       ? windows
       : windows

@@ -12,9 +12,10 @@
     "package": "ts-node ./.erb/scripts/clean.js dist && npm run build && electron-builder build -w zip --x64 --publish never",
     "postinstall": "ts-node .erb/scripts/check-native-dep.js && electron-builder install-app-deps && cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.dev.dll.ts && opencollective-postinstall",
     "start": "ts-node ./.erb/scripts/check-port-in-use.js && npm run start:renderer",
-    "start:main": "cross-env NODE_ENV=development electron -r ts-node/register/transpile-only ./src/main/main.ts",
+    "start:main": "cross-env NODE_ENV=development electron ./src/main/bootstrap.js",
     "start:renderer": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack serve --config ./.erb/configs/webpack.config.renderer.dev.ts",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "prepare": "husky install"
   },
   "lint-staged": {
@@ -139,6 +140,7 @@
     "@types/styled-components": "^5.1.21",
     "@types/terser-webpack-plugin": "^5.0.4",
     "@types/webpack-env": "^1.16.3",
+    "@vitest/coverage-v8": "^5.1.2",
     "browserslist-config-erb": "^0.0.3",
     "chalk": "^4.1.2",
     "concurrently": "^6.3.0",
@@ -188,7 +190,7 @@
     "webpack": "^5.65.0",
     "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^4.9.1",
-    "webpack-dev-server": "^6.1.0",
+    "webpack-dev-server": "^4.15.2",
     "webpack-merge": "^5.8.0"
   },
   "dependencies": {

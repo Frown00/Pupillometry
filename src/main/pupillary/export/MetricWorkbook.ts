@@ -182,9 +182,9 @@ export default class MetricWorkbook {
     info.mergeCells(metricMerged);
     info.getCell(metricMerged).alignment = { horizontal: 'center' };
     info.getCell(metricMerged).font = { bold: true, size: 20 };
-    info.getCell('A:6').font = { bold: true };
-    info.getCell('B:6').font = { bold: true };
-    info.getCell('C:6').font = { bold: true };
+    info.getCell('A6').font = { bold: true };
+    info.getCell('B6').font = { bold: true };
+    info.getCell('C6').font = { bold: true };
 
     info.columns[2].width = 90;
     info.columns[1].width = 50;

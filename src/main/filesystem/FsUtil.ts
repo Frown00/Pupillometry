@@ -19,23 +19,23 @@ export default class FsUtil {
       throw new Error(`No folder path ${folderPath}`);
     }
     try {
-      fs.rmdirSync(folderPath, { recursive: true });
+      fs.rmSync(folderPath, { recursive: true, force: true });
       log.info('Folder removed', path.basename(folderPath));
     } catch {
       throw new Error(`Wrong folder path ${folderPath}`);
     }
   }
 
-  static createFile(filePath: string, data: string | NodeJS.ArrayBufferView) {
+  static async createFile(
+    filePath: string,
+    data: string | NodeJS.ArrayBufferView
+  ) {
     try {
-      // const content = JSON.stringify(data);
-      fs.writeFile(filePath, data, (err) => {
-        if (err) throw new Error(`Cannot save file ${err}`);
-        log.info('File created', path.basename(filePath));
-        return true;
-      });
+      await fs.promises.writeFile(filePath, data, { flag: 'wx' });
+      log.info('File created', path.basename(filePath));
     } catch (err) {
-      throw new Error(`Cannot process data ${err}`);
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      throw new Error(`Cannot save file: ${errorMessage}`);
     }
     return true;
   }
@@ -53,11 +53,12 @@ export default class FsUtil {
   }
 
   static removeFile(filePath: string) {
-    fs.unlink(filePath, (err) => {
-      if (err) {
-        throw new Error(`Remove file failed ${filePath}`);
-      }
+    try {
+      fs.rmSync(filePath, { force: true });
       log.info('File removed', path.basename(filePath));
-    });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      throw new Error(`Remove file failed ${filePath}: ${errorMessage}`);
+    }
   }
 }

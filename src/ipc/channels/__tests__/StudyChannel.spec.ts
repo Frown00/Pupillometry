@@ -18,6 +18,7 @@ vi.mock('../../../main/store/FileStore', () => ({
   __esModule: true,
   default: {
     getDataFolder: vi.fn(),
+    getFilePath: vi.fn(),
     saveFile: vi.fn(),
   },
 }));
@@ -102,7 +103,7 @@ describe('StudyChannel', () => {
     });
   });
 
-  test('forwards processing progress and removes its listener after completion', () => {
+  test('forwards processing progress and removes its listener after completion', async () => {
     const processRequest: IStudyRequest = {
       method: 'create',
       responseChannel: 'study-response',
@@ -122,8 +123,13 @@ describe('StudyChannel', () => {
     vi.mocked(StudyRepository.readOne).mockReturnValue(group);
     vi.mocked(FileStore.getDataFolder).mockReturnValue('/data/study/control');
     vi
+      .mocked(FileStore.getFilePath)
+      .mockReturnValue('/data/study/control/respondent');
+    vi
       .mocked(FileStore.saveFile)
-      .mockImplementation((savedResult) => `/data/${savedResult.name}`);
+      .mockImplementation((savedResult) =>
+        Promise.resolve(`/data/${savedResult.name}`)
+      );
 
     channel.handle(event, processRequest);
 
@@ -148,21 +154,31 @@ describe('StudyChannel', () => {
       progress: 0,
     });
 
-    expect(event.sender.send).toHaveBeenNthCalledWith(
-      2,
-      'study-response',
-      expect.objectContaining({ state: State.Loading, progress: 0.5 })
-    );
-    expect(event.sender.send).toHaveBeenNthCalledWith(
-      3,
-      'study-response',
-      expect.objectContaining({ state: State.Loading, progress: 1 })
-    );
+    await vi.waitFor(() => {
+      expect(event.sender.send).toHaveBeenNthCalledWith(
+        2,
+        'study-response',
+        expect.objectContaining({ state: State.Loading, progress: 0.5 })
+      );
+      expect(event.sender.send).toHaveBeenNthCalledWith(
+        3,
+        'study-response',
+        expect.objectContaining({ state: State.Loading, progress: 1 })
+      );
+    });
 
     ipcMain.emit('study-response', event, {
       result: [result],
       state: State.Done,
       progress: 1,
+    });
+
+    await vi.waitFor(() => {
+      expect(event.sender.send).toHaveBeenLastCalledWith('study-response', {
+        result: group,
+        state: State.Done,
+        progress: 1,
+      });
     });
 
     expect(StudyRepository.create).toHaveBeenCalledWith({
@@ -172,15 +188,10 @@ describe('StudyChannel', () => {
       results: [result],
       form: { config },
     });
-    expect(event.sender.send).toHaveBeenLastCalledWith('study-response', {
-      result: group,
-      state: State.Done,
-      progress: 1,
-    });
     expect(ipcMain.listenerCount('study-response')).toBe(0);
   });
 
-  test('forwards processing errors and removes its listener', () => {
+  test('forwards processing errors and removes its listener', async () => {
     vi.mocked(ConfigRepository.readOne).mockReturnValue(config);
     vi.mocked(StudyRepository.readOne).mockReturnValue(group);
     vi.mocked(FileStore.getDataFolder).mockReturnValue('/data/study/control');
@@ -206,11 +217,13 @@ describe('StudyChannel', () => {
       error: 'processing failed',
     });
 
-    expect(event.sender.send).toHaveBeenLastCalledWith('study-response', {
-      result: [],
-      state: State.Error,
-      progress: 0,
-      error: 'processing failed',
+    await vi.waitFor(() => {
+      expect(event.sender.send).toHaveBeenLastCalledWith('study-response', {
+        result: [],
+        state: State.Error,
+        progress: 0,
+        error: 'processing failed',
+      });
     });
     expect(ipcMain.listenerCount('study-response')).toBe(0);
   });

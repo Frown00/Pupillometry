@@ -3,32 +3,6 @@ import os from 'os';
 import path from 'path';
 import FileStore from '../FileStore';
 
-function waitForSavedResult(filePath: string): Promise<IPupillometryResult> {
-  const deadline = Date.now() + 2000;
-  let previousContent = '';
-
-  return new Promise((resolve, reject) => {
-    const interval = setInterval(() => {
-      if (fs.existsSync(filePath)) {
-        const content = fs.readFileSync(filePath, 'utf8');
-        if (content && content === previousContent) {
-          clearInterval(interval);
-          resolve(FileStore.readFile(filePath) as IPupillometryResult);
-          return;
-        }
-        previousContent = content;
-      }
-
-      if (Date.now() >= deadline) {
-        clearInterval(interval);
-        reject(
-          new Error(`Timed out waiting for FileStore output at ${filePath}`)
-        );
-      }
-    }, 5);
-  });
-}
-
 describe('FileStore integration', () => {
   let temporaryDirectory: string;
 
@@ -44,6 +18,11 @@ describe('FileStore integration', () => {
   });
 
   it('creates nested data folders and resolves respondent paths', () => {
+    expect(FileStore.getDataFolder()).toBe(temporaryDirectory);
+    expect(FileStore.getDataFolder('Study A')).toBe(
+      path.join(temporaryDirectory, 'Study A')
+    );
+
     const dataPath = FileStore.getDataFolder('Study A', 'Group B');
 
     expect(dataPath).toBe(path.join(temporaryDirectory, 'Study A', 'Group B'));
@@ -63,9 +42,70 @@ describe('FileStore integration', () => {
       segments: [],
     };
 
-    const savedPath = FileStore.saveFile(result, dataPath);
+    const savedPath = await FileStore.saveFile(result, dataPath);
 
     expect(savedPath).toBe(path.join(dataPath, result.name));
-    expect(await waitForSavedResult(savedPath)).toEqual(result);
+    expect(FileStore.readFile(savedPath)).toEqual(result);
+  });
+
+  it('returns false for missing paths and preserves save errors', async () => {
+    expect(FileStore.readFile()).toBe(false);
+    expect(FileStore.readFile(path.join(temporaryDirectory, 'missing'))).toBe(
+      false
+    );
+
+    const dataPath = FileStore.getDataFolder('Study', 'Group');
+    const result: IPupillometryResult = {
+      name: 'duplicate.pupil',
+      config: 'Just testing',
+      segments: [],
+    };
+
+    await FileStore.saveFile(result, dataPath);
+    await expect(FileStore.saveFile(result, dataPath)).rejects.toThrow(
+      'Cannot save respondent data: Cannot save file: EEXIST'
+    );
+
+    const invalidFile = path.join(temporaryDirectory, 'invalid.pupil');
+    fs.writeFileSync(invalidFile, 'invalid serialized data');
+    expect(() => FileStore.readFile(invalidFile)).toThrow('Unexpected scalar');
+  });
+
+  it('removes respondents, groups, and studies at their respective paths', () => {
+    const studyPath = FileStore.getDataFolder('Remove Study');
+    const groupPath = FileStore.getDataFolder('Remove Study', 'Remove Group');
+    const respondentPath = path.join(groupPath, 'respondent.pupil');
+    fs.writeFileSync(respondentPath, 'data');
+
+    FileStore.removeRespondent('Remove Study', 'Remove Group', 'respondent.pupil');
+    expect(fs.existsSync(respondentPath)).toBe(false);
+
+    FileStore.removeGroup('Remove Study', 'Remove Group');
+    expect(fs.existsSync(groupPath)).toBe(false);
+
+    FileStore.removeStudy('Remove Study');
+    expect(fs.existsSync(studyPath)).toBe(false);
+  });
+
+  it('creates study and group folders, reports creation errors, and removes all data', () => {
+    FileStore.createStudyFolder('Created Study');
+    FileStore.createGroupFolder('Created Study', 'Created Group');
+    expect(
+      fs.statSync(
+        path.join(temporaryDirectory, 'Created Study', 'Created Group')
+      ).isDirectory()
+    ).toBe(true);
+
+    const blockingFile = path.join(temporaryDirectory, 'blocking-file');
+    fs.writeFileSync(blockingFile, 'file');
+    expect(() =>
+      FileStore.createStudyFolder('blocking-file/child')
+    ).toThrow('Cannot create study folder');
+    expect(() =>
+      FileStore.createGroupFolder('blocking-file', 'child')
+    ).toThrow('Cannot create group folder');
+
+    FileStore.removeAll();
+    expect(fs.existsSync(temporaryDirectory)).toBe(false);
   });
 });

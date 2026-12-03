@@ -31,6 +31,20 @@ describe('ingestion loaders', () => {
     ).toBe(csv.substring(dataStart));
   });
 
+  test('returns the original file when header extraction is not configured', () => {
+    const csv = fs.readFileSync(fixturePath, 'utf-8');
+
+    expect(loadData(fixturePath, { encoding: 'utf-8' })).toBe(csv);
+  });
+
+  test('reports missing data files explicitly', () => {
+    expect(() =>
+      loadData(path.join(path.dirname(fixturePath), 'missing.csv'), {
+        encoding: 'utf-8',
+      })
+    ).toThrow('File not found');
+  });
+
   test('sample loader maps configured CSV headers and retains raw rows', async () => {
     const { name, rawData } = await sampleLoader(fixturePath, fixtureConfig);
 

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { vi } from 'vitest';
 import testingConfigJson from '../../../pupillary/configs/just-testing.json';
 import { State } from '../../../../ipc/interfaces';
 import type { IPupillometryResponse } from '../../../../ipc/channels/PupillometryChannel';
@@ -94,5 +95,42 @@ describe('PupillometryRepository integration', () => {
       state: State.Loading,
       progress: 0,
     });
+  });
+
+  it('tests a CSV without reducing its samples and reports the result', async () => {
+    const updates: IPupillometryResponse[] = [];
+
+    const results = await PupillometryRepository.test(
+      [csvPath],
+      config,
+      (response) => updates.push(response)
+    );
+
+    expect(results).toHaveLength(1);
+    expect(results[0].segments[0].samples).toHaveLength(3);
+    expect(updates).toHaveLength(1);
+    expect(updates[0]).toMatchObject({
+      state: State.Loading,
+      progress: 0,
+    });
+  });
+
+  it('returns no results and emits no progress for an empty path list', async () => {
+    const callback = vi.fn();
+
+    await expect(
+      PupillometryRepository.process([], config, callback)
+    ).resolves.toEqual([]);
+    expect(callback).not.toHaveBeenCalled();
+  });
+
+  it('propagates file loading failures', async () => {
+    await expect(
+      PupillometryRepository.test(
+        [path.join(temporaryDirectory, 'missing.csv')],
+        config,
+        vi.fn()
+      )
+    ).rejects.toThrow('File not found');
   });
 });

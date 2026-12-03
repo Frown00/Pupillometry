@@ -100,14 +100,23 @@ export default class FileStore {
     FsUtil.removeFile(filePath);
   }
 
-  static saveFile(data: IPupillometryResult, dataPath: string) {
+  static saveFile(
+    data: IPupillometryResult,
+    dataPath: string
+  ): Promise<string> {
     try {
       const toSave = stringify(data);
       const filePath = path.join(dataPath, data.name);
-      FsUtil.createFile(path.join(dataPath, data.name), toSave);
-      return filePath;
+      return FsUtil.createFile(filePath, toSave)
+        .then(() => filePath)
+        .catch((err: unknown) => {
+          const errorMessage =
+            err instanceof Error ? err.message : String(err);
+          throw new Error(`Cannot save respondent data: ${errorMessage}`);
+        });
     } catch (err) {
-      throw new Error(`${err}`);
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      throw new Error(`Cannot save respondent data: ${errorMessage}`);
     }
   }
 

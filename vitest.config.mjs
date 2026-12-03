@@ -4,6 +4,19 @@ export default defineConfig({
   test: {
     globals: true,
     maxWorkers: 1,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx,ts,tsx}'],
+      exclude: [
+        'src/**/*.d.ts',
+        'src/**/*.spec.{ts,tsx}',
+        'src/**/*.test.{ts,tsx}',
+        'src/**/__tests__/**',
+        'src/renderer/test-setup.ts',
+      ],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      reportsDirectory: './coverage',
+    },
     projects: [
       {
         test: {
@@ -26,6 +39,7 @@ export default defineConfig({
           environmentOptions: {
             jsdom: { url: 'http://localhost/' },
           },
+          setupFiles: ['./src/renderer/test-setup.ts'],
         },
       },
     ],
