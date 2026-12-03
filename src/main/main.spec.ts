@@ -25,10 +25,6 @@ const mocks = vi.hoisted(() => {
   return {
     app,
     appListeners,
-    autoUpdater: {
-      logger: null as unknown,
-      checkForUpdatesAndNotify: vi.fn(() => Promise.resolve()),
-    },
     browserWindow: vi.fn(function BrowserWindowMock() {
       return window;
     }),
@@ -50,10 +46,6 @@ vi.mock('electron', () => ({
   app: mocks.app,
   BrowserWindow: mocks.browserWindow,
   shell: { openExternal: mocks.shellOpenExternal },
-}));
-
-vi.mock('electron-updater', () => ({
-  autoUpdater: mocks.autoUpdater,
 }));
 
 vi.mock('electron-log', () => ({
@@ -299,29 +291,4 @@ describe('main process startup', () => {
     expect(mocks.app.quit).toHaveBeenCalledOnce();
   });
 
-  it('configures and checks for updates when the updater is created', async () => {
-    const { default: AppUpdater } = await startMain();
-
-    new AppUpdater();
-
-    expect(mocks.log.transports.file.level).toBe('info');
-    expect(mocks.autoUpdater.logger).toBe(mocks.log);
-    expect(mocks.autoUpdater.checkForUpdatesAndNotify).toHaveBeenCalledOnce();
-  });
-
-  it('logs update-check errors', async () => {
-    mocks.autoUpdater.checkForUpdatesAndNotify.mockRejectedValueOnce(
-      new Error('update server unavailable')
-    );
-    const { default: AppUpdater } = await startMain();
-
-    new AppUpdater();
-
-    await vi.waitFor(() =>
-      expect(mocks.log.error).toHaveBeenCalledWith(
-        'Failed to check for updates',
-        expect.any(Error)
-      )
-    );
-  });
 });

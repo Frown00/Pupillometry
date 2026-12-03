@@ -12,22 +12,11 @@ import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 import path from 'path';
 import { app, BrowserWindow, shell } from 'electron';
-import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
 import { registerIpcChannels } from '../ipc';
 import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 import FileStore from './store/FileStore';
-
-export default class AppUpdater {
-  constructor() {
-    log.transports.file.level = 'info';
-    autoUpdater.logger = log;
-    void autoUpdater.checkForUpdatesAndNotify().catch((error: unknown) => {
-      log.error('Failed to check for updates', error);
-    });
-  }
-}
 
 let mainWindow: BrowserWindow | null = null;
 

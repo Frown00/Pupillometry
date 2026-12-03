@@ -8,8 +8,6 @@ on:
 
 jobs:
   publish:
-    # To enable auto publishing to github, update your electron publisher
-    # config in package.json > "build" and remove the conditional below
     if: ${{ github.repository_owner == 'Frown00' }}
 
     runs-on: ${{ matrix.os }}
@@ -34,7 +32,6 @@ jobs:
 
       - name: Publish releases
         env:
-          # These values are used for auto updates signing
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_ID_PASS: ${{ secrets.APPLE_ID_PASS }}
           CSC_LINK: ${{ secrets.CSC_LINK }}
