@@ -12,14 +12,9 @@ import { State } from '../../../../ipc/interfaces';
 
 interface IStudyFormValues {
   name: string;
-  config: string;
 }
 
 type IProps = RouteComponentProps;
-
-interface IInitialValues {
-  config: string;
-}
 
 const NewStudy = (props: IProps) => {
   const { history } = props;
@@ -35,7 +30,7 @@ const NewStudy = (props: IProps) => {
         select: 'study',
         form: {
           studyName: values.name,
-          config: configs[values.config],
+          config: configs.Recommended,
         },
       },
     };
@@ -70,13 +65,10 @@ const NewStudy = (props: IProps) => {
       reservedValues={studies.map((s) => s.name)}
     />,
   ];
-  const initialValues: IInitialValues = {
-    config: 'Recommended',
-  };
   return (
     <General>
       <Form
-        initialValues={initialValues}
+        initialValues={{}}
         items={fields}
         onFinish={onFinish}
         title="Create Study"
