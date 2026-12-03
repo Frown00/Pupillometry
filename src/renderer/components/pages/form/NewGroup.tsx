@@ -26,7 +26,7 @@ interface IInitialValues {
 interface IGroupFormValues {
   name: string;
   isDependant: string;
-  files: { name: string; originFileObj: File & { path: string } }[];
+  files: { name: string; originFileObj: File }[];
   config: string;
 }
 
@@ -47,7 +47,12 @@ const NewGroup = (props: MatchProps) => {
   const onFinish = (values: IGroupFormValues) => {
     const files = [];
     for (let i = 0; i < values.files.length; i += 1) {
-      const { path, name } = values.files[i].originFileObj;
+      const { name, originFileObj } = values.files[i];
+      const path = window.api.getPathForFile(originFileObj);
+      if (!path) {
+        message.error(`Cannot access the path for selected file: ${name}`);
+        return;
+      }
       files.push({ path, name });
     }
     const request: IStudyRequest = {
