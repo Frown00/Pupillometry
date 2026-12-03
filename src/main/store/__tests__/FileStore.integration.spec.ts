@@ -3,32 +3,6 @@ import os from 'os';
 import path from 'path';
 import FileStore from '../FileStore';
 
-function waitForSavedResult(filePath: string): Promise<IPupillometryResult> {
-  const deadline = Date.now() + 2000;
-  let previousContent = '';
-
-  return new Promise((resolve, reject) => {
-    const interval = setInterval(() => {
-      if (fs.existsSync(filePath)) {
-        const content = fs.readFileSync(filePath, 'utf8');
-        if (content && content === previousContent) {
-          clearInterval(interval);
-          resolve(FileStore.readFile(filePath) as IPupillometryResult);
-          return;
-        }
-        previousContent = content;
-      }
-
-      if (Date.now() >= deadline) {
-        clearInterval(interval);
-        reject(
-          new Error(`Timed out waiting for FileStore output at ${filePath}`)
-        );
-      }
-    }, 5);
-  });
-}
-
 describe('FileStore integration', () => {
   let temporaryDirectory: string;
 
@@ -63,9 +37,9 @@ describe('FileStore integration', () => {
       segments: [],
     };
 
-    const savedPath = FileStore.saveFile(result, dataPath);
+    const savedPath = await FileStore.saveFile(result, dataPath);
 
     expect(savedPath).toBe(path.join(dataPath, result.name));
-    expect(await waitForSavedResult(savedPath)).toEqual(result);
+    expect(FileStore.readFile(savedPath)).toEqual(result);
   });
 });

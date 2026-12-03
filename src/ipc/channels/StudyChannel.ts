@@ -70,45 +70,191 @@ export default class StudyChannel implements IpcChannel {
       config: IConfig;
       groupName: string;
       studyName: string;
-      isDependant: boolean;
+      createdGroup: boolean;
     }
   ) {
-    const { files, responseChannel, dataPath, groupName, config, studyName } =
-      params;
+    const {
+      files,
+      responseChannel,
+      dataPath,
+      groupName,
+      config,
+      studyName,
+      createdGroup,
+    } = params;
     let doneCounter = 0;
-    ipcMain.on(responseChannel, (_, res: IPupillometryResponse) => {
+    let finished = false;
+    let failed = false;
+    let metadataWriteStarted = false;
+    let progressQueue = Promise.resolve();
+    const pendingSaves: Promise<void>[] = [];
+    const saveErrors: string[] = [];
+    const savedRespondents: string[] = [];
+    let respondentsToRollback: string[] = [];
+
+    const removeListener = () =>
+      ipcMain.removeListener(responseChannel, onProcessResponse);
+
+    const rollback = async (response: IPupillometryResponse) => {
+      await Promise.all(pendingSaves);
+      const rollbackErrors: string[] = [];
+
+      if (createdGroup) {
+        try {
+          FileStore.removeGroup(studyName, groupName);
+        } catch (err) {
+          rollbackErrors.push(
+            err instanceof Error ? err.message : String(err)
+          );
+        }
+        try {
+          StudyRepository.deleteOne({ name: studyName, group: groupName });
+        } catch (err) {
+          rollbackErrors.push(
+            err instanceof Error ? err.message : String(err)
+          );
+        }
+      } else {
+        for (const respondent of savedRespondents) {
+          try {
+            FileStore.removeRespondent(studyName, groupName, respondent);
+          } catch (err) {
+            rollbackErrors.push(
+              err instanceof Error ? err.message : String(err)
+            );
+          }
+        }
+        if (metadataWriteStarted) {
+          for (const respondent of respondentsToRollback) {
+            try {
+              StudyRepository.deleteOne({
+                name: studyName,
+                group: groupName,
+                respondent,
+              });
+            } catch (err) {
+              rollbackErrors.push(
+                err instanceof Error ? err.message : String(err)
+              );
+            }
+          }
+        }
+      }
+
+      const error =
+        rollbackErrors.length > 0
+          ? `${response.error ?? 'Import failed'}. Rollback failed: ${rollbackErrors.join('; ')}`
+          : response.error;
+      const saveError =
+        saveErrors.length > 0 ? ` File save failed: ${saveErrors.join('; ')}` : '';
+      try {
+        event.sender.send(responseChannel, {
+          ...response,
+          error: `${error ?? 'Import failed'}${saveError}`,
+        });
+      } finally {
+        removeListener();
+      }
+    };
+
+    const fail = (response: IPupillometryResponse) => {
+      if (finished) return;
+      finished = true;
+      failed = true;
+      void rollback(response);
+    };
+
+    const onProcessResponse = (_: IpcMainEvent, res: IPupillometryResponse) => {
       if (res.state === State.Error) {
-        event.sender.send(responseChannel, res);
-        ipcMain.removeAllListeners(responseChannel);
+        fail(res);
         return;
       }
       if (res.state === State.Loading) {
         doneCounter += 1;
-        const filePath = FileStore.saveFile(res.result[0], dataPath);
-        res.result[0].dataPath = filePath;
-        res.progress = doneCounter / files.length;
-        event.sender.send(responseChannel, res);
+        const result = res.result[0];
+        if (!result) {
+          fail({
+            ...res,
+            state: State.Error,
+            error: 'Processing returned no respondent data',
+          });
+          return;
+        }
+        const progress = doneCounter / files.length;
+        const save = FileStore.saveFile(result, dataPath);
+        result.dataPath = FileStore.getFilePath(
+          studyName,
+          groupName,
+          result.name
+        );
+        const saveTask = progressQueue.then(async () => {
+          try {
+            const filePath = await save;
+            savedRespondents.push(result.name);
+            result.dataPath = filePath;
+            if (failed || saveErrors.length > 0) return undefined;
+            res.progress = progress;
+            event.sender.send(responseChannel, res);
+            return undefined;
+          } catch (err) {
+            saveErrors.push(err instanceof Error ? err.message : String(err));
+            return undefined;
+          }
+        });
+        progressQueue = saveTask;
+        pendingSaves.push(saveTask);
         return;
       }
-      StudyRepository.create({
-        name: studyName,
-        group: groupName,
-        select: 'respondent',
-        results: res.result,
-        form: {
-          config,
-        },
-      });
-      const result = <IGroup>(
-        StudyRepository.readOne({ name: studyName, group: groupName })
-      );
-      event.sender.send(responseChannel, {
-        result,
-        state: State.Done,
-        progress: 1,
-      });
-      ipcMain.removeAllListeners(responseChannel);
-    });
+      if (finished) return;
+      finished = true;
+      respondentsToRollback = res.result.map((respondent) => respondent.name);
+      void pendingSaves
+        .reduce(
+          (pending, save) => pending.then(() => save),
+          Promise.resolve()
+        )
+        .then(() => {
+          if (saveErrors.length > 0) {
+            throw new Error('One or more respondent files could not be saved');
+          }
+          metadataWriteStarted = true;
+          StudyRepository.create({
+            name: studyName,
+            group: groupName,
+            select: 'respondent',
+            results: res.result,
+            form: {
+              config,
+            },
+          });
+          const result = StudyRepository.readOne({
+            name: studyName,
+            group: groupName,
+          }) as IGroup | null;
+          if (!result) {
+            throw new Error('Cannot read the imported group after saving');
+          }
+          event.sender.send(responseChannel, {
+            result,
+            state: State.Done,
+            progress: 1,
+          });
+          removeListener();
+          return undefined;
+        })
+        .catch((err: unknown) => {
+          const errorMessage =
+            err instanceof Error ? err.message : String(err);
+          void rollback({
+            ...res,
+            state: State.Error,
+            result: [],
+            error: errorMessage,
+          });
+        });
+    };
+
+    ipcMain.on(responseChannel, onProcessResponse);
   }
 
   handle(event: IpcMainEvent, request: IStudyRequest): void {
@@ -156,39 +302,67 @@ export default class StudyChannel implements IpcChannel {
         // create group
         if (!query.name)
           throw new Error('Group must be assigned to some study');
+        const files = query.form?.files;
+        if (!files?.length) throw new Error('Selected zero files');
         const newGroup = <IGroup>StudyRepository.create(query);
-        // action process respondent data
-        if (!query.form.files) throw new Error('Selected zero files');
-        const { files } = query.form;
-        this.emitProcess(event, {
-          responseChannel: request.responseChannel,
-          files,
-          config,
-        });
-        const dataPath = FileStore.getDataFolder(query.name, newGroup.name);
+        let dataPath: string;
+        try {
+          dataPath = FileStore.getDataFolder(query.name, newGroup.name);
+        } catch (err) {
+          const rollbackErrors: string[] = [];
+          try {
+            FileStore.removeGroup(query.name, newGroup.name);
+          } catch (rollbackError) {
+            rollbackErrors.push(
+              rollbackError instanceof Error
+                ? rollbackError.message
+                : String(rollbackError)
+            );
+          }
+          try {
+            StudyRepository.deleteOne({
+              name: query.name,
+              group: newGroup.name,
+            });
+          } catch (rollbackError) {
+            rollbackErrors.push(
+              rollbackError instanceof Error
+                ? rollbackError.message
+                : String(rollbackError)
+            );
+          }
+          if (rollbackErrors.length > 0) {
+            const errorMessage =
+              err instanceof Error ? err.message : String(err);
+            throw new Error(
+              `${errorMessage}. Rollback failed: ${rollbackErrors.join('; ')}`
+            );
+          }
+          throw err;
+        }
         this.listenProcess(event, {
           responseChannel: request.responseChannel,
           files,
           dataPath,
           config,
           groupName: newGroup.name,
-          isDependant: newGroup.isDependant,
+          createdGroup: true,
           studyName: query.name,
         });
-        return;
-      }
-      if (query.select === 'respondent') {
-        if (!query.form.files) throw new Error('Selected zero files');
-        if (!query.name) throw new Error('No study name');
-        if (!query.group) throw new Error('No group name');
-        const group = <IGroup>StudyRepository.readOne(query);
-        if (!group) throw new Error('No group');
-        const { files } = query.form;
         this.emitProcess(event, {
           responseChannel: request.responseChannel,
           files,
           config,
         });
+        return;
+      }
+      if (query.select === 'respondent') {
+        const files = query.form?.files;
+        if (!files?.length) throw new Error('Selected zero files');
+        if (!query.name) throw new Error('No study name');
+        if (!query.group) throw new Error('No group name');
+        const group = <IGroup>StudyRepository.readOne(query);
+        if (!group) throw new Error('No group');
         const dataPath = FileStore.getDataFolder(query.name, query.group);
         this.listenProcess(event, {
           responseChannel: request.responseChannel,
@@ -196,8 +370,13 @@ export default class StudyChannel implements IpcChannel {
           dataPath,
           config,
           groupName: group.name,
-          isDependant: group.isDependant,
+          createdGroup: false,
           studyName: query.name,
+        });
+        this.emitProcess(event, {
+          responseChannel: request.responseChannel,
+          files,
+          config,
         });
         return;
       }
