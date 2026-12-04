@@ -1,8 +1,7 @@
 import { RouteComponentProps } from 'react-router';
 import styled from 'styled-components';
+import packageJson from '../../../../package.json';
 import StudyNav from '../organisms/navbar/StudyNav';
-
-const pjson = require('../../../../package.json');
 
 class TitleBuilder {
   private title: string;
@@ -56,7 +55,7 @@ const Main = styled.main`
 
 export default function ActiveStudy(props: IProps) {
   const { Loader, children, routerProps } = props;
-  const title = pjson.build.productName;
+  const title = packageJson.build.productName;
   const { studyName, groupName, respondentName } = routerProps.match.params;
 
   document.title = new TitleBuilder(title)

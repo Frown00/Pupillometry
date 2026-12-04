@@ -2,12 +2,11 @@ import { Space } from 'antd';
 import IpcService from '../../IpcService';
 import { IShellRequest } from '../../../ipc/channels/ShellChannel';
 import { ChannelNames } from '../../../ipc/interfaces';
+import packageJson from '../../../../package.json';
 import Title from '../atoms/Title';
 import General from '../templates/General';
 import ShortInformation from '../molecules/ShortInformation';
 import Button from '../atoms/Button';
-
-const pjson = require('../../../../package.json');
 
 const ExternalButton = ({ title, href }: { title: string; href: string }) => (
   <Button
@@ -48,7 +47,10 @@ export default function About() {
             />
           }
         />
-        <ShortInformation title="Current Version" content={pjson.version} />
+        <ShortInformation
+          title="Current Version"
+          content={packageJson.version}
+        />
       </Space>
     </General>
   );

@@ -3,8 +3,8 @@
   "tasks": [
     {
       "type": "npm",
-      "label": "Start Webpack Dev",
-      "script": "start:renderer",
+      "label": "Start Forge Dev",
+      "script": "start",
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -16,8 +16,8 @@
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "Compiling\\.\\.\\.$",
-          "endsPattern": "(Compiled successfully|Failed to compile)\\.$"
+          "beginsPattern": "Launching application",
+          "endsPattern": ".*"
         }
       }
     }
