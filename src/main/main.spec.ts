@@ -141,7 +141,7 @@ describe('main process startup', () => {
         width: 1200,
         height: 800,
         webPreferences: {
-          preload: expect.stringContaining('preload.js'),
+          preload: expect.stringContaining('preload.cjs'),
           contextIsolation: true,
           nodeIntegration: false,
           sandbox: true,

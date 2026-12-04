@@ -1,7 +1,6 @@
 import styled from 'styled-components';
+import packageJson from '../../../../package.json';
 import Navbar from '../organisms/navbar/Navbar';
-
-const pjson = require('../../../../package.json');
 
 interface IProps {
   children: (JSX.Element | undefined)[] | JSX.Element;
@@ -25,7 +24,7 @@ const Styled = styled.div`
 `;
 
 export default function General({ children, Loader = undefined }: IProps) {
-  document.title = pjson.build.productName;
+  document.title = packageJson.build.productName;
   const main = Loader || children;
   return (
     <Styled>

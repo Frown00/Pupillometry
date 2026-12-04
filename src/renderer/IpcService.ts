@@ -4,7 +4,20 @@ import type {
   ResponseChannel,
 } from '../ipc/interfaces';
 import type { IIpcRendererApi, IpcRequestByChannel } from '../ipc/types';
-import { isValidResponseChannel } from '../ipc/validChannels';
+
+function isValidResponseChannel(
+  responseChannel: string,
+  requestChannel: Channel
+): responseChannel is ResponseChannel {
+  const responsePrefix = `${requestChannel}_response`;
+  if (responseChannel === responsePrefix) return true;
+
+  const timestampPrefix = `${responsePrefix}_`;
+  return (
+    responseChannel.startsWith(timestampPrefix) &&
+    /^\d+$/.test(responseChannel.slice(timestampPrefix.length))
+  );
+}
 
 export default class IpcService {
   private static ipcRenderer?: IIpcRendererApi;

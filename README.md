@@ -157,9 +157,14 @@ Note: App build was tested only on windows 10. For windows, you may see a warnin
 3. Run `npm ci`
 4. Run `npm start`
 
+`npm start` launches the Electron app with Vite development servers. Run
+`npm run build` to create a packaged app or `npm run make` to create a ZIP.
+
 ## Tech Stack
 
 - Electron
-- Typescript
+- Electron Forge
+- Vite
+- TypeScript
 - React
 - D3.js

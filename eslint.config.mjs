@@ -25,6 +25,8 @@ export default [
       '**/.DS_Store',
       'release/build/**',
       'release/app/dist/**',
+      '.vite/**',
+      'out/**',
       '.erb/dll/**',
       '.idea/**',
       'npm-debug.log.*',
