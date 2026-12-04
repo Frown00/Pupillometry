@@ -1,20 +1,36 @@
-name: Publish
+name: Manual release builds
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
-jobs:
-  publish:
-    if: ${{ github.repository_owner == 'Frown00' }}
+permissions:
+  contents: read
 
+jobs:
+  build:
+    name: ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
 
     strategy:
+      fail-fast: false
       matrix:
-        os: [windows-latest]
+        include:
+          - label: macOS arm64
+            os: macos-latest
+            platform: darwin
+            arch: arm64
+          - label: macOS x64
+            os: macos-15-intel
+            platform: darwin
+            arch: x64
+          - label: Windows x64
+            os: windows-latest
+            platform: win32
+            arch: x64
+          - label: Linux x64
+            os: ubuntu-latest
+            platform: linux
+            arch: x64
 
     steps:
       - name: Checkout git repo
@@ -27,11 +43,15 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: |
-          npm ci
+        run: npm ci
 
-      - name: Publish releases
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          npm run publish:app
+      - name: Build release
+        run: npm run make -- --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pupillometry-${{ matrix.platform }}-${{ matrix.arch }}
+          path: out/make
+          if-no-files-found: error
+          retention-days: 30

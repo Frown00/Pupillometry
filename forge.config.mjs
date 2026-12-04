@@ -1,6 +1,5 @@
 import MakerZIP from '@electron-forge/maker-zip';
 import VitePlugin from '@electron-forge/plugin-vite';
-import PublisherGitHub from '@electron-forge/publisher-github';
 
 export default {
   packagerConfig: {
@@ -14,16 +13,6 @@ export default {
   },
   makers: [
     new MakerZIP({}, ['darwin', 'win32', 'linux']),
-  ],
-  publishers: [
-    new PublisherGitHub({
-      repository: {
-        owner: 'Frown00',
-        name: 'Pupillometry',
-      },
-      draft: true,
-      generateReleaseNotes: true,
-    }),
   ],
   plugins: [
     new VitePlugin({
