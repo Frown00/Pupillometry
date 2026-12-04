@@ -1,5 +1,7 @@
 import Module from 'module';
+import { readFileSync } from 'fs';
 import path from 'path';
+import { runInNewContext } from 'vm';
 import { describe, expect, it, vi } from 'vitest';
 
 interface PreloadApi {
@@ -60,6 +62,49 @@ function loadApi() {
 }
 
 describe('preload API', () => {
+  it('works without Node shims in the Electron 45 sandbox', () => {
+    const electron = {
+      contextBridge: { exposeInMainWorld: vi.fn() },
+      ipcRenderer: {
+        send: vi.fn(),
+        on: vi.fn(),
+        once: vi.fn(),
+        removeAllListeners: vi.fn(),
+      },
+      webUtils: { getPathForFile: vi.fn(() => '/data/input.csv') },
+    };
+    const channelsModule = { exports: {} };
+    runInNewContext(
+      readFileSync(path.join(__dirname, '../ipc/validChannels.js'), 'utf8'),
+      { module: channelsModule, exports: channelsModule.exports }
+    );
+    runInNewContext(readFileSync(path.join(__dirname, 'preload.js'), 'utf8'), {
+      require: (name: string) => {
+        if (name === 'electron') return electron;
+        if (name === '../ipc/validChannels') return channelsModule.exports;
+        throw new Error(`Unsupported sandbox module: ${name}`);
+      },
+    });
+
+    const api = electron.contextBridge.exposeInMainWorld.mock
+      .calls[0][1] as PreloadApi;
+    const listener = vi.fn();
+    api.ipcRenderer.send('study', { name: 'Study' });
+    api.ipcRenderer.once('study_response_123', listener);
+    const wrapped = electron.ipcRenderer.once.mock.calls[0][1] as (
+      ...args: unknown[]
+    ) => void;
+    wrapped({ sender: 'private' }, 'response');
+
+    expect(electron.ipcRenderer.send).toHaveBeenCalledWith('study', {
+      name: 'Study',
+    });
+    expect(listener).toHaveBeenCalledWith('response');
+    expect(() => api.ipcRenderer.send('unknown', {})).toThrow(
+      'Trying to use invalid channel'
+    );
+  });
+
   it('exposes file paths through the restricted bridge', () => {
     const { api, electron } = loadApi();
 
