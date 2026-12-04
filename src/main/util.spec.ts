@@ -54,15 +54,13 @@ describe('resolveHtmlPath', () => {
     );
   });
 
-  it('resolves renderer files from the packaged path outside development', async () => {
+  it('uses the local origin outside development', async () => {
     process.env.NODE_ENV = 'production';
     vi.resetModules();
 
     const { resolveHtmlPath } = await import('./util');
 
-    expect(resolveHtmlPath('index.html')).toBe(
-      `file://${path.resolve(__dirname, '../renderer/', 'index.html')}`
-    );
+    expect(resolveHtmlPath('index.html')).toBe('pupillometry://app/index.html');
   });
 
   it('resolves the Forge renderer output directory in packaged builds', async () => {
@@ -73,14 +71,11 @@ describe('resolveHtmlPath', () => {
     process.env.NODE_ENV = 'production';
     vi.resetModules();
 
-    const { resolveHtmlPath } = await import('./util');
+    const { getRendererDirectory, resolveHtmlPath } = await import('./util');
 
-    expect(resolveHtmlPath('index.html')).toBe(
-      `file://${path.resolve(
-        __dirname,
-        '../renderer/main_window/',
-        'index.html'
-      )}`
+    expect(resolveHtmlPath('index.html')).toBe('pupillometry://app/index.html');
+    expect(getRendererDirectory()).toBe(
+      path.resolve(__dirname, '../renderer/main_window/')
     );
   });
 });

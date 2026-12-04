@@ -44,10 +44,16 @@ describe('IPC security helpers', () => {
         'http://localhost:1212/index.html'
       )
     ).toBe(false);
+    const trusted = 'pupillometry://app/index.html';
+    expect(isTrustedRendererUrl(`${trusted}#/study`, trusted)).toBe(true);
+    expect(isTrustedRendererUrl('pupillometry://other/index.html', trusted)).toBe(false);
+    expect(isTrustedRendererUrl('pupillometry://app/other.html', trusted)).toBe(false);
+    expect(isTrustedRendererUrl('pupillometry://user@app/index.html', trusted)).toBe(false);
+    expect(isTrustedRendererUrl('file:///index.html', trusted)).toBe(false);
   });
 
   it('accepts IPC only from the trusted main frame of the app window', () => {
-    const mainFrame = { url: 'app://index.html#/study' } as WebFrameMain;
+    const mainFrame = { url: 'pupillometry://app/index.html#/study' } as WebFrameMain;
     const webContents = { mainFrame };
     const mainWindow = { webContents } as BrowserWindow;
     const event = {
@@ -56,27 +62,27 @@ describe('IPC security helpers', () => {
     } as IpcMainEvent;
 
     expect(
-      isTrustedIpcSender(event, mainWindow, 'app://index.html')
+      isTrustedIpcSender(event, mainWindow, 'pupillometry://app/index.html')
     ).toBe(true);
     expect(
       isTrustedIpcSender(
         { ...event, sender: {} } as IpcMainEvent,
         mainWindow,
-        'app://index.html'
+        'pupillometry://app/index.html'
       )
     ).toBe(false);
     expect(
       isTrustedIpcSender(
         { ...event, senderFrame: { url: 'app://index.html' } } as IpcMainEvent,
         mainWindow,
-        'app://index.html'
+        'pupillometry://app/index.html'
       )
     ).toBe(false);
     expect(
       isTrustedIpcSender(
         { ...event, senderFrame: { url: 'https://attacker.example' } } as IpcMainEvent,
         mainWindow,
-        'app://index.html'
+        'pupillometry://app/index.html'
       )
     ).toBe(false);
   });
