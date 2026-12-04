@@ -7,7 +7,7 @@
     "build:main": "cross-env NODE_ENV=production TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.main.prod.ts",
     "build:renderer": "cross-env NODE_ENV=production TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.prod.ts",
     "rebuild": "electron-rebuild --parallel --types prod,dev,optional --module-dir",
-    "typecheck": "tsc --noEmit -p src/main/tsconfig.json && tsc --noEmit -p src/main/tsconfig.preload.json && tsc --noEmit -p src/renderer/tsconfig.json && tsc --noEmit -p src/tsconfig.test.json && tsc --noEmit",
+    "typecheck": "node ./node_modules/@typescript/native/bin/tsc --noEmit -p src/main/tsconfig.json && node ./node_modules/@typescript/native/bin/tsc --noEmit -p src/main/tsconfig.preload.json && node ./node_modules/@typescript/native/bin/tsc --noEmit -p src/renderer/tsconfig.json && node ./node_modules/@typescript/native/bin/tsc --noEmit -p src/tsconfig.test.json && node ./node_modules/@typescript/native/bin/tsc --noEmit",
     "lint": "npm run typecheck && cross-env NODE_ENV=development eslint . --cache --ext .js,.jsx,.ts,.tsx",
     "package": "ts-node ./.erb/scripts/clean.js dist && npm run build && electron-builder build -w zip --x64 --publish never",
     "postinstall": "ts-node .erb/scripts/check-native-dep.js && electron-builder install-app-deps && cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.dev.dll.ts && opencollective-postinstall",
@@ -135,6 +135,7 @@
     "@types/styled-components": "^5.1.21",
     "@types/terser-webpack-plugin": "^5.0.4",
     "@types/webpack-env": "^1.16.3",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^5.1.2",
     "browserslist-config-erb": "^0.0.3",
     "chalk": "^4.1.2",
@@ -167,19 +168,19 @@
     "opencollective-postinstall": "^2.0.3",
     "prettier": "^2.5.1",
     "react-refresh": "^0.11.0",
-    "react-refresh-typescript": "^2.0.3",
+    "react-refresh-typescript": "2.0.12",
     "react-test-renderer": "^17.0.2",
     "regenerator-runtime": "^0.14.1",
     "rimraf": "^3.0.2",
     "sass": "^1.45.1",
     "sass-loader": "^12.4.0",
     "style-loader": "^3.3.1",
-    "terser-webpack-plugin": "^5.2.4",
-    "ts-loader": "^9.2.6",
-    "ts-node": "^10.4.0",
-    "typescript": "^4.9.5",
-    "typescript-eslint": "^8.74.0",
     "tar": "8.1.2",
+    "terser-webpack-plugin": "^5.2.4",
+    "ts-loader": "9.6.2",
+    "ts-node": "^10.4.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.74.0",
     "url-loader": "^4.1.1",
     "vite": "^8.3.8",
     "vitest": "^5.1.2",
@@ -191,14 +192,17 @@
     "webpack-merge": "^5.8.0"
   },
   "overrides": {
-    "cross-spawn": "^7.1.0",
-    "tar": "8.1.2",
-    "app-builder-lib": {
-      "tar": "8.1.2"
+    "@electron/universal": {
+      "minimatch": "^11.0.1"
     },
-    "node-gyp": {
-      "tar": "8.1.2"
-    }
+    "app-builder-lib": {
+      "minimatch": "^11.0.1"
+    },
+    "exceljs": {
+      "uuid": "^11.1.1"
+    },
+    "@types/react": "17.0.71",
+    "@types/react-router": "5.1.20"
   },
   "dependencies": {
     "@ant-design/icons": "^4.7.0",
@@ -222,19 +226,6 @@
     "styled-components": "^5.3.3",
     "yup": "^0.32.11",
     "zipson": "^0.2.12"
-  },
-  "overrides": {
-    "@electron/universal": {
-      "minimatch": "^11.0.1"
-    },
-    "app-builder-lib": {
-      "minimatch": "^11.0.1"
-    },
-    "exceljs": {
-      "uuid": "^11.1.1"
-    },
-    "@types/react": "17.0.71",
-    "@types/react-router": "5.1.20"
   },
   "devEngines": {
     "runtime": {

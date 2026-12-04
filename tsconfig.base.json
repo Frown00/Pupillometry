@@ -10,19 +10,22 @@
     "skipLibCheck": true,
     "pretty": true,
     "sourceMap": true,
-    "baseUrl": "./src",
+    "rootDir": ".",
+    "types": ["node"],
+    "paths": {
+      "simple-statistics": ["./node_modules/simple-statistics/index.d.ts"]
+    },
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "allowJs": true,
-    "outDir": "release/app/dist",
-    "ignoreDeprecations": "6.0"
+    "outDir": "release/app/dist"
   }
 }
