@@ -8,8 +8,11 @@ import { isAllowedExternalUrl, isTrustedRendererUrl } from '../ipc/security';
 import MenuBuilder from './menu';
 import { resolveHtmlPath } from './util';
 import FileStore from './store/FileStore';
+import { registerRendererProtocol, registerRendererScheme } from './protocol';
 
 let mainWindow: BrowserWindow | null = null;
+
+registerRendererScheme();
 
 if (process.env.NODE_ENV === 'production') {
   const sourceMapSupport = require('source-map-support');
@@ -145,7 +148,10 @@ app.on('activate', () => {
 
 app
   .whenReady()
-  .then(createWindow)
+  .then(() => {
+    registerRendererProtocol();
+    return createWindow();
+  })
   .catch((error: unknown) => {
     log.error('Failed to initialize the application', error);
   });

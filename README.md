@@ -161,6 +161,9 @@ Note: App build was tested only on windows 10. For windows, you may see a warnin
 `npm run build` to create a packaged app or `npm run make` to create a ZIP.
 Packaging requires a `data` directory at the project root; create an empty one
 for a fresh checkout. Electron 45 requires macOS 13 or later.
+The packaged renderer uses the secure `pupillometry://app` origin for its
+bundled files; development continues to use the Forge Vite server. The existing
+content security policy applies to both.
 
 ## Tech Stack
 

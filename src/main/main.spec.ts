@@ -37,7 +37,9 @@ const mocks = vi.hoisted(() => {
       transports: { file: { level: '' } },
     },
     registerIpcChannels: vi.fn(),
-    resolveHtmlPath: vi.fn(() => 'app://index.html'),
+    registerRendererScheme: vi.fn(),
+    registerRendererProtocol: vi.fn(),
+    resolveHtmlPath: vi.fn(() => 'pupillometry://app/index.html'),
     shellOpenExternal: vi.fn(() => Promise.resolve('')),
     window,
     windowListeners,
@@ -66,6 +68,11 @@ vi.mock('./menu', () => ({
 
 vi.mock('./util', () => ({
   resolveHtmlPath: mocks.resolveHtmlPath,
+}));
+
+vi.mock('./protocol', () => ({
+  registerRendererScheme: mocks.registerRendererScheme,
+  registerRendererProtocol: mocks.registerRendererProtocol,
 }));
 
 vi.mock('./store/FileStore', () => ({
@@ -150,13 +157,21 @@ describe('main process startup', () => {
       })
     );
     expect(mocks.resolveHtmlPath).toHaveBeenCalledWith('index.html');
-    expect(mocks.window.loadURL).toHaveBeenCalledWith('app://index.html');
+    expect(mocks.registerRendererScheme).toHaveBeenCalledOnce();
+    expect(mocks.registerRendererProtocol).toHaveBeenCalledOnce();
+    expect(mocks.registerRendererScheme.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.app.whenReady.mock.invocationCallOrder[0]
+    );
+    expect(mocks.registerRendererProtocol.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.window.loadURL.mock.invocationCallOrder[0]
+    );
+    expect(mocks.window.loadURL).toHaveBeenCalledWith('pupillometry://app/index.html');
     expect(mocks.fileStoreInitialize).toHaveBeenCalledWith({
       data: { location: expect.any(String) },
     });
     expect(mocks.registerIpcChannels).toHaveBeenCalledWith(
       mocks.window,
-      'app://index.html'
+      'pupillometry://app/index.html'
     );
     expect(mocks.buildMenu).toHaveBeenCalledOnce();
 
@@ -294,14 +309,19 @@ describe('main process startup', () => {
     ) => void;
     const event = { preventDefault: vi.fn() };
 
-    handler(event, 'https://github.com/Frown00/Pupillometry');
+    handler(event, 'pupillometry://app/index.html#/study');
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    handler(event, 'pupillometry://other/index.html');
     expect(event.preventDefault).toHaveBeenCalledOnce();
+
+    handler(event, 'https://github.com/Frown00/Pupillometry');
+    expect(event.preventDefault).toHaveBeenCalledTimes(2);
     expect(mocks.shellOpenExternal).toHaveBeenCalledWith(
       'https://github.com/Frown00/Pupillometry'
     );
 
     handler(event, 'https://attacker.example/');
-    expect(event.preventDefault).toHaveBeenCalledTimes(2);
+    expect(event.preventDefault).toHaveBeenCalledTimes(3);
     expect(mocks.shellOpenExternal).toHaveBeenCalledOnce();
   });
 

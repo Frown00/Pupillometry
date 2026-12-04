@@ -27,7 +27,11 @@ export function isTrustedRendererUrl(
     return (
       url.protocol === trusted.protocol &&
       url.host === trusted.host &&
-      url.pathname === trusted.pathname
+      url.pathname === trusted.pathname &&
+      !url.username &&
+      !url.password &&
+      !trusted.username &&
+      !trusted.password
     );
   } catch {
     return false;

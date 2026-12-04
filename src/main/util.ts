@@ -1,8 +1,10 @@
 /* eslint import/prefer-default-export: off, import/no-mutable-exports: off */
-import { pathToFileURL, URL } from 'url';
+import { URL } from 'url';
 import path from 'path';
 
 export let resolveHtmlPath: (htmlFileName: string) => string;
+export const rendererScheme = 'pupillometry';
+export const rendererHost = 'app';
 
 const viteDevServerUrl =
   typeof MAIN_WINDOW_VITE_DEV_SERVER_URL === 'string'
@@ -12,6 +14,13 @@ const viteRendererName =
   typeof MAIN_WINDOW_VITE_NAME === 'string'
     ? MAIN_WINDOW_VITE_NAME
     : undefined;
+
+export function getRendererDirectory(): string {
+  const rendererDirectory = viteRendererName
+    ? `../renderer/${viteRendererName}/`
+    : '../renderer/';
+  return path.resolve(__dirname, rendererDirectory);
+}
 
 if (viteDevServerUrl) {
   resolveHtmlPath = (htmlFileName: string) => {
@@ -28,11 +37,6 @@ if (viteDevServerUrl) {
   };
 } else {
   resolveHtmlPath = (htmlFileName: string) => {
-    const rendererDirectory = viteRendererName
-      ? `../renderer/${viteRendererName}/`
-      : '../renderer/';
-    return pathToFileURL(
-      path.resolve(__dirname, rendererDirectory, htmlFileName)
-    ).href;
+    return new URL(htmlFileName, `${rendererScheme}://${rendererHost}/`).href;
   };
 }
