@@ -25,7 +25,7 @@ const Styled = styled.div`
 `;
 
 export default function General({ children, Loader = undefined }: IProps) {
-  document.title = packageJson.build.productName;
+  document.title = packageJson.productName;
   const main = Loader || children;
   return (
     <Styled>
