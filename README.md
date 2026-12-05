@@ -1,175 +1,98 @@
-# Pupillometry App
+# Pupillometry
 
-A scientific utility designed for preprocessing, visualizing, and analyzing raw pupillometry data, configured by default for data exported from the iMotions platform.
+Pupillometry is a desktop application for preprocessing, visualizing, and analyzing pupillometry data exported from iMotions and compatible CSV sources.
 
-The app is purpose-built to meet the specific needs of researchers and was created as a graduation project.
+The application is built for researchers and supports study, group, and respondent management, configurable preprocessing, sample and metric visualization, and Excel export.
 
-![Image displaying analysis of test samples](assets/hero.png)
+![Pupillometry application interface](assets/hero.png)
 
-## Documentation
+## Downloads
 
-Find documentation in both English and Polish in the [/docs](/docs) folder.
+Prebuilt packages are available on the [GitHub Releases page](https://github.com/Frown00/Pupillometry/releases).
 
-Note: Unfortunately, GitHub may corrupt PNG files, causing image-related issues.
+Packages are built for:
 
-## Key Features
+- macOS on Apple silicon (arm64)
+- macOS on Intel (x64)
+- Windows (x64)
+- Linux (x64)
 
-- **Preprocessing**: Efficiently prepares raw pupillometry data.
-- **Visualization**: Provides visualizations for insightful analysis.
-- **Analysis**: Conduct in-depth analysis tailored to researchers' needs.
+The application does not include an automatic update mechanism.
 
 ## Features
 
-### Data Processing:
+- Import and preprocess pupil-size data
+- Remove artifacts and detect invalid segments
+- Resample and smooth measurements
+- Calculate baseline, Z-score, relative, ERPD/PCPD, and other metrics
+- Visualize left eye, right eye, and combined pupil measurements
+- Divide trials into scenes or time windows
+- Manage studies, groups, and respondents
+- Export metrics and charts to Excel and PNG files
+- Customize preprocessing, marker, validity, resampling, and smoothing settings
 
-- Remove artifacts from data.
-- Calculate various metrics.
+## Documentation
 
-### Visualization:
+Detailed guides are available in English and Polish:
 
-- Display data graphically.
-- Save charts as PNG.
-
-### Data Analysis:
-
-- Breakdown data by task/scene/segment.
-- Analyze left and right eye metrics.
-
-### Study Management:
-
-- Create/Delete Studies and Groups.
-- Add/Delete Respondents to Groups.
-
-### Export and Configuration:
-
-- Export metrics to Excel files.
-- Configure custom settings.
-
-### Advanced Options:
-
-- Test preprocessing on a single respondent.
-- Resample and smooth data.
-- Calculate baseline.
-
-### Enhanced Metrics:
-
-- Extra metrics (Z-score, Relative, ERPD/PCPD).
-- Include a legend in export files.
-- Manually mark segment validity.
-
-### Selective Features:
-
-- Eye selection.
-- Divide trial by time windows.
-- Create task groups when exporting data.
-- Filter metrics in group view by selected segments.
-
-## Recommended Config
-
-The recommended configuration provides optimal settings for various aspects of data processing, visualization, and analysis. Customize as needed for your specific use case.
-
-```json
-{
-  "name": "Recommended",
-  "file": {
-    "separator": ",",
-    "timestamp": "Timestamp",
-    "leftPupil": "ET_PupilLeft",
-    "rightPupil": "ET_PupilRight",
-    "segmentActive": "Scene active"
-  },
-  "chart": {
-    "width": 1200,
-    "height": 600,
-    "showEyesPlot": false,
-    "showMeanPlot": true,
-    "showSmoothed": false,
-    "showRejected": []
-  },
-  "measurement": {
-    "eye": "both",
-    "baseline": {
-      "type": "from Start",
-      "param": 1000
-    },
-    "segmentation": "scene",
-    "windows": []
-  },
-  "markers": {
-    "outOfRange": {
-      "min": 2,
-      "max": 9
-    },
-    "dilatationSpeed": {
-      "on": true,
-      "thresholdMultiplier": 3,
-      "gapMinimumDuration": 50,
-      "gapMaximumDuration": 70,
-      "backwardGapPadding": 50,
-      "forwardGapPadding": 50
-    },
-    "trendlineDeviation": {
-      "on": true,
-      "thresholdMultiplier": 1,
-      "cutoffFrequency": 4,
-      "passes": 1,
-      "gapMinimumDuration": 50,
-      "gapMaximumDuration": 70,
-      "backwardGapPadding": 50,
-      "forwardGapPadding": 50
-    },
-    "temporallyIsolatedSamples": {
-      "on": true,
-      "sizeMaximum": 50,
-      "isolationMinimum": 40
-    }
-  },
-  "validity": {
-    "missing": 40,
-    "correlation": 0.5,
-    "difference": 1
-  },
-  "resampling": {
-    "on": true,
-    "rate": 1000,
-    "acceptableGap": 250
-  },
-  "smoothing": {
-    "on": true,
-    "cutoffFrequency": 4
-  }
-}
-```
+- [Pupillometry_EN.pdf](docs/Pupillometry_EN.pdf)
+- [Pupillometry_PL.pdf](docs/Pupillometry_PL.pdf)
+- [Manual Release Procedure](docs/manual-release.md)
 
 ## Getting Started
 
-1. Go to [releases](https://github.com/Frown00/Pupillometry/releases) page
-2. Download `Pupillometry-1.1.4-mac.zip` or `Pupillometry-1.1.4-win.zip` depending on your operation system.
-3. Unzip and use
-4. In case of any issues read the [/docs](/docs) or ask me
+### Run a packaged release
 
-Note: App build was tested only on windows 10. For windows, you may see a warning about preventing an unrecognizable application from running. This is due to the lack of certification, which requires a fee. In such a situation, you should ignore and run anyway.
+1. Open the [GitHub Releases page](https://github.com/Frown00/Pupillometry/releases).
+2. Download the archive for your operating system and CPU architecture.
+3. Extract the archive and run the packaged application.
 
-### OR run in development mode:
+Windows may show a SmartScreen warning for an unsigned application. macOS may require approval for a downloaded application depending on local security settings.
 
-1. git clone [url]
-2. Install Node.js 26
-3. Run `npm ci`
-4. Run `npm start`
+### Run from source
 
-`npm start` launches the Electron app with Vite development servers. Run
-`npm run build` to create a packaged app or `npm run make` to create a ZIP.
-Packaging requires a `data` directory at the project root; create an empty one
-for a fresh checkout. Electron 45 requires macOS 13 or later.
-The packaged renderer uses the secure `pupillometry://app` origin for its
-bundled files; development continues to use the Forge Vite server. The existing
-content security policy applies to both.
+Requirements:
 
-## Tech Stack
+- Node.js 26
+- npm 11 or newer
 
-- Electron
-- Electron Forge
+```bash
+git clone https://github.com/Frown00/Pupillometry.git
+cd Pupillometry
+npm ci
+npm start
+```
+
+The development command starts Electron through the Electron Forge Vite plugin.
+
+## Development
+
+Common commands:
+
+```bash
+npm start                 # Start the app in development mode
+npm run lint              # Run type checks and ESLint
+npm test                  # Run the Vitest suite
+npm run test:release-config
+npm run build             # Package the app
+npm run make              # Create platform-specific distributables
+npm run test:coverage     # Run tests with coverage
+```
+
+The repository requires a `data` directory at the project root for packaged resources. An empty `data/.gitkeep` file is tracked for new checkouts.
+
+Electron 45 is used for desktop packaging. The packaged application uses the secure `pupillometry://app` origin; development mode continues to use the Forge Vite server.
+
+## Technology
+
+- Electron and Electron Forge
 - Vite
 - TypeScript
 - React
 - D3.js
+- Vitest
+- ESLint
+
+## License
+
+MIT. See [package.json](package.json).
