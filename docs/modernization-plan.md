@@ -54,3 +54,19 @@ Validation:
 - Full test suite: 41 files, 165 tests passed.
 - `npm run lint`
 - `npm run build`
+
+## Ant Design deprecated API migration
+
+Status: implemented
+
+- Migrated `Space.direction` usages to `Space.orientation`.
+- Migrated `tabPosition` to `tabPlacement` and mapped the legacy horizontal/vertical UI mode to Ant Design 6 placement values.
+- Migrated `Tabs.TabPane` usages to `Tabs.items`.
+- Migrated `Collapse.Panel` usages to `Collapse.items`.
+- Preserved tab labels, panel keys, accordion behavior, form field structure, and chart tabs.
+
+Validation:
+- Targeted UI tests: 8 files, 13 tests passed.
+- Full test suite: 41 files, 165 tests passed.
+- `npm run lint`
+- `npm run build`

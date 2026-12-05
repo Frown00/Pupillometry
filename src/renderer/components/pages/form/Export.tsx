@@ -115,10 +115,10 @@ export default function Export() {
   }
   return (
     <ActiveStudy>
-      <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
+      <Space orientation="vertical" size="middle" style={{ display: 'flex' }}>
         <Title level={2}>Export to Excel File</Title>
-        <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
-          <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
+        <Space orientation="vertical" size="middle" style={{ display: 'flex' }}>
+          <Space orientation="vertical" size="middle" style={{ display: 'flex' }}>
             <span>Study group</span>
             <Select
               id="select-group"

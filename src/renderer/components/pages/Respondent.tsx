@@ -120,7 +120,7 @@ export default function Respondent() {
       <Space>
         <Title level={2}>{respondentName}</Title>
       </Space>
-      <Space direction="vertical">
+      <Space orientation="vertical">
         <Space style={{ display: 'flex', justifyContent: 'space-between' }}>
           <Title level={2}>Overview</Title>
           <SelectWithSearch

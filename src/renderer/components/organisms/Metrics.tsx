@@ -1,8 +1,6 @@
 import { Col, Row, Space, Tabs } from 'antd';
 import Statistic from 'antd/lib/statistic';
 
-const { TabPane } = Tabs;
-
 /* eslint-disable react/jsx-no-undef */
 interface IProps {
   respondent: IPupillometryResult | null;
@@ -30,7 +28,7 @@ export default function Metrics(props: IProps) {
   const preferedResult = isSmoothed ? stats.resultSmoothed : stats.result;
   return (
     <>
-      <Space direction="horizontal" size="large">
+      <Space orientation="horizontal" size="large">
         <Space>
           {classification === 'Valid' ? (
             <h2 style={{ color: '#a0d911' }}>
@@ -56,9 +54,12 @@ export default function Metrics(props: IProps) {
         type="card"
         size="large"
         style={{ height: '350px' }}
-      >
-        <TabPane tab="General" key="1">
-          <Row gutter={[100, 40]}>
+        items={[
+          {
+            key: '1',
+            label: 'General',
+            children: (
+              <Row gutter={[100, 40]}>
             <Col>
               <Statistic
                 title="Mean"
@@ -90,10 +91,14 @@ export default function Metrics(props: IProps) {
                 precision={higherPrecision}
               />
             </Col>
-          </Row>
-        </TabPane>
-        <TabPane tab="Sample" key="2">
-          <Row gutter={[100, 100]}>
+              </Row>
+            ),
+          },
+          {
+            key: '2',
+            label: 'Sample',
+            children: (
+              <Row gutter={[100, 100]}>
             <Col>
               <Statistic title="Raw" value={stats.sample.raw} />
               <Statistic title="Valid" value={stats.sample.valid} />
@@ -136,10 +141,14 @@ export default function Metrics(props: IProps) {
               />
             </Col>
             <Col />
-          </Row>
-        </TabPane>
-        <TabPane tab="Extra" key="3">
-          <Row gutter={[100, 100]}>
+              </Row>
+            ),
+          },
+          {
+            key: '3',
+            label: 'Extra',
+            children: (
+              <Row gutter={[100, 100]}>
             <Col>
               <Statistic
                 title="Mean Grand"
@@ -200,9 +209,11 @@ export default function Metrics(props: IProps) {
                 precision={lowerPrecision}
               />
             </Col>
-          </Row>
-        </TabPane>
-      </Tabs>
+              </Row>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

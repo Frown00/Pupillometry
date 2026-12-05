@@ -10,7 +10,7 @@ interface IProps {
 const ShortInformation = (props: IProps) => {
   const { title, content } = props;
   return (
-    <Space direction="vertical">
+    <Space orientation="vertical">
       <Text color="rgba(0, 0, 0, 0.45)">{title}</Text>
       <Text size="1.4rem" strong>
         {content}

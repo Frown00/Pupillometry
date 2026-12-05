@@ -122,7 +122,7 @@ export default function Group() {
         {options}
       </Select>
 
-      <Space direction="vertical" size="large">
+      <Space orientation="vertical" size="large">
         <Row gutter={190}>
           <Col>
             <Text>Valid</Text>
