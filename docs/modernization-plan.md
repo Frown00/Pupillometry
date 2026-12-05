@@ -14,7 +14,7 @@ Status: implemented
 - Tag pushes and GitHub publication are disabled.
 - Electron Forge no longer defines a GitHub publisher.
 
-See the README **Manual Releases** section for the user-facing release procedure.
+See [docs/manual-release.md](manual-release.md) for the manual release procedure.
 
 Validation:
 - `npm run test:release-config`

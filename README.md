@@ -37,6 +37,7 @@ Detailed guides are available in English and Polish:
 
 - [Pupillometry_EN.pdf](docs/Pupillometry_EN.pdf)
 - [Pupillometry_PL.pdf](docs/Pupillometry_PL.pdf)
+- [Manual Release Procedure](docs/manual-release.md)
 
 ## Getting Started
 
