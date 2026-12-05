@@ -53,7 +53,7 @@ const Main = styled.main`
 
 export default function ActiveStudy(props: IProps) {
   const { Loader, children } = props;
-  const title = packageJson.build.productName;
+  const title = packageJson.productName;
   const { studyName, groupName, respondentName } = useParams<keyof MatchParams>();
 
   document.title = new TitleBuilder(title)
