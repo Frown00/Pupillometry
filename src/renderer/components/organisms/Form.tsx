@@ -1,6 +1,7 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import { Form as AntdForm, Button } from 'antd';
 import { useEffect } from 'react';
+import type { ReactElement } from 'react';
 import Title from '../atoms/Title';
 
 type RecursivePartial<T> = T extends object
@@ -22,7 +23,7 @@ interface IProps<T extends object> {
   title: string;
   onFinish: (values: T) => void;
   initialValues: RecursivePartial<T>;
-  items: JSX.Element[];
+  items: ReactElement[];
   isLoading?: boolean;
 }
 

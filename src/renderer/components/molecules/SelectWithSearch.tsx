@@ -1,12 +1,10 @@
 import { Select } from 'antd';
-import type { RouteComponentProps } from 'react-router';
+import type { NavigateFunction } from 'react-router-dom';
 
 const { Option } = Select;
-type History = RouteComponentProps['history'];
-
-function onChange(baseRoute: string, value: string, history: History) {
+function onChange(baseRoute: string, value: string, navigate: NavigateFunction) {
   if (value) {
-    history.push(`${baseRoute}/${value}`);
+    void navigate(`${baseRoute}/${value}`);
   }
 }
 
@@ -15,11 +13,11 @@ interface IProps {
   placeholder: string;
   baseRoute: string;
   width: number;
-  history: History;
+  navigate: NavigateFunction;
 }
 
 const SelectWithSearch = (props: IProps) => {
-  const { optionNames, history, baseRoute, placeholder, width } = props;
+  const { optionNames, navigate, baseRoute, placeholder, width } = props;
   const options = optionNames.map((n) => (
     <Option key={n} value={n}>
       {n}
@@ -32,7 +30,7 @@ const SelectWithSearch = (props: IProps) => {
       placeholder={placeholder}
       optionFilterProp="children"
       onChange={(value) => {
-        if (typeof value === 'string') onChange(baseRoute, value, history);
+        if (typeof value === 'string') onChange(baseRoute, value, navigate);
       }}
       filterOption={(input, option) =>
         String(option?.props.children ?? '')

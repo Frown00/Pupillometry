@@ -1,7 +1,6 @@
-import { RouteComponentProps } from 'react-router-dom';
 import { Divider, List, Select, Space } from 'antd';
-import { useRecoilState } from 'recoil';
 import { useState } from 'react';
+import type { ReactElement } from 'react';
 import { IPupillometryRequest } from '../../../../ipc/channels/PupillometryChannel';
 import { ChannelNames } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
@@ -9,19 +8,13 @@ import { removeElement } from '../../../../util';
 import Button from '../../atoms/Button';
 import ActiveStudy from '../../templates/ActiveStudy';
 import CreateTaskGroup from '../../organisms/CreateTaskGroup';
-import { activeStudyState, taskGroupsState } from '../../../assets/state';
+import { useActiveStudyState, useTaskGroupsState } from '../../../assets/state';
 import Title from '../../atoms/Title';
 
 const { Option } = Select;
-interface MatchParams {
-  studyName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
 const TaskGroupList = () => {
-  const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
-  const groupCards: JSX.Element[] = [];
+  const [taskGroups, setTaskGroupsState] = useTaskGroupsState();
+  const groupCards: ReactElement[] = [];
 
   const onDelete = (groupName: string, taskGroupName: string) => {
     const tasks = [...taskGroups[groupName]];
@@ -88,9 +81,9 @@ const TaskGroupList = () => {
   );
 };
 
-export default function Export(props: MatchProps) {
-  const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
-  const [activeStudy] = useRecoilState(activeStudyState);
+export default function Export() {
+  const [taskGroups, setTaskGroupsState] = useTaskGroupsState();
+  const [activeStudy] = useActiveStudyState();
   const [selectedGroupId, setSelectedGroupId] = useState<number>(0);
 
   const onClick = () => {
@@ -121,11 +114,11 @@ export default function Export(props: MatchProps) {
     r.segments.map((s) => taskNames.add(s.name));
   }
   return (
-    <ActiveStudy routerProps={props}>
-      <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
+    <ActiveStudy>
+      <Space orientation="vertical" size="middle" style={{ display: 'flex' }}>
         <Title level={2}>Export to Excel File</Title>
-        <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
-          <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
+        <Space orientation="vertical" size="middle" style={{ display: 'flex' }}>
+          <Space orientation="vertical" size="middle" style={{ display: 'flex' }}>
             <span>Study group</span>
             <Select
               id="select-group"

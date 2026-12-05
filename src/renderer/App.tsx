@@ -1,4 +1,4 @@
-import { MemoryRouter as Router, Switch, Route } from 'react-router-dom';
+import { MemoryRouter as Router, Routes as RouterRoutes, Route } from 'react-router-dom';
 import './App.css';
 import StartingPage from './components/pages/Starting';
 import { Routes } from './routes';
@@ -16,19 +16,19 @@ import Export from './components/pages/form/Export';
 export default function App() {
   return (
     <Router>
-      <Switch>
-        <Route exact path={Routes.Starting} component={StartingPage} />
-        <Route exact path={Routes.Study()} component={Study} />
-        <Route exact path={Routes.NewStudy} component={NewStudy} />
-        <Route exact path={Routes.Group()} component={Group} />
-        <Route exact path={Routes.NewGroup()} component={NewGroup} />
-        <Route exact path={Routes.Respondent()} component={Respondent} />
-        <Route exact path={Routes.AddRespondent()} component={AddRespondent} />
-        <Route exact path={Routes.Export()} component={Export} />
-        <Route path={Routes.Config} component={Config} />
-        <Route path={Routes.Test} component={Test} />
-        <Route path={Routes.About} component={About} />
-      </Switch>
+      <RouterRoutes>
+        <Route path={Routes.Starting} element={<StartingPage />} />
+        <Route path={Routes.Study()} element={<Study />} />
+        <Route path={Routes.NewStudy} element={<NewStudy />} />
+        <Route path={Routes.Group()} element={<Group />} />
+        <Route path={Routes.NewGroup()} element={<NewGroup />} />
+        <Route path={Routes.Respondent()} element={<Respondent />} />
+        <Route path={Routes.AddRespondent()} element={<AddRespondent />} />
+        <Route path={Routes.Export()} element={<Export />} />
+        <Route path={Routes.Config} element={<Config />} />
+        <Route path={Routes.Test} element={<Test />} />
+        <Route path={Routes.About} element={<About />} />
+      </RouterRoutes>
     </Router>
   );
 }

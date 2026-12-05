@@ -6,13 +6,12 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AppStateProvider } from '../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../main/pupillary/configs/recommended.json';
 import { State } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
-import { configsState } from '../../../assets/state';
 import Config from '../Config';
 
 const recommendedConfig = recommendedConfigJson as IConfig;
@@ -30,18 +29,16 @@ describe('Config', () => {
     const on = vi.spyOn(IpcService, 'on').mockImplementation(() => undefined);
 
     render(
-      <RecoilRoot
-        initializeState={({ set }) => {
-          set(configsState, { Recommended: recommendedConfig });
-        }}
+      <AppStateProvider
+        initialState={{ configs: { Recommended: recommendedConfig } }}
       >
         <MemoryRouter initialEntries={['/config']}>
-          <Route path="/config" component={Config} />
-          <Route path="/">
-            <div>Study list</div>
-          </Route>
+          <Routes>
+            <Route path="/config" element={<Config />} />
+            <Route path="/" element={<div>Study list</div>} />
+          </Routes>
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {

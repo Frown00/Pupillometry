@@ -1,10 +1,9 @@
-import { render } from 'react-dom';
-import { RecoilRoot } from 'recoil';
+import { createRoot } from 'react-dom/client';
+import { AppStateProvider } from './assets/state';
 import App from './App';
 
-render(
-  <RecoilRoot>
+createRoot(document.getElementById('root')!).render(
+  <AppStateProvider>
     <App />
-  </RecoilRoot>,
-  document.getElementById('root')
+  </AppStateProvider>
 );

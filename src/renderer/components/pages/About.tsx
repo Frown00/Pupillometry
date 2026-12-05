@@ -28,7 +28,7 @@ export default function About() {
   return (
     <General>
       <Title level={1}>About</Title>
-      <Space direction="vertical" size="large">
+      <Space orientation="vertical" size="large">
         <ShortInformation
           title="Releases"
           content={

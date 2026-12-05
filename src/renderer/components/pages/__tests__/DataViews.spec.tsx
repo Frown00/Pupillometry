@@ -7,17 +7,12 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../main/pupillary/configs/recommended.json';
 import { State } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
-import {
-  activeGroupState,
-  activeStudyState,
-  configsState,
-} from '../../../assets/state';
+import { AppStateProvider } from '../../../assets/state';
 import Group from '../Group';
 import Respondent from '../Respondent';
 import Study from '../Study';
@@ -78,11 +73,13 @@ describe('study data views', () => {
   test('loads and displays the groups in a study', async () => {
     const { send, on } = mockIpcService();
     render(
-      <RecoilRoot>
+      <AppStateProvider>
         <MemoryRouter initialEntries={['/study/Study Alpha']}>
-          <Route path="/study/:studyName" component={Study} />
+          <Routes>
+            <Route path="/study/:studyName" element={<Study />} />
+          </Routes>
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     expect(send).toHaveBeenCalledWith(
@@ -112,19 +109,18 @@ describe('study data views', () => {
 
   test('shows group details, respondent rows, and validity counts', () => {
     render(
-      <RecoilRoot
-        initializeState={({ set }) => {
-          set(activeStudyState, study);
-          set(activeGroupState, group);
-        }}
+      <AppStateProvider
+        initialState={{ activeStudy: study, activeGroup: group }}
       >
         <MemoryRouter initialEntries={['/study/Study Alpha/Control']}>
-          <Route
-            path="/study/:studyName/:groupName"
-            component={Group}
-          />
+          <Routes>
+            <Route
+              path="/study/:studyName/:groupName"
+              element={<Group />}
+            />
+          </Routes>
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     expect(screen.getByText('Name: Control')).toBeTruthy();
@@ -139,11 +135,11 @@ describe('study data views', () => {
   test('loads a respondent and persists a segment validity change', async () => {
     const { send, on } = mockIpcService();
     render(
-      <RecoilRoot
-        initializeState={({ set }) => {
-          set(activeStudyState, study);
-          set(activeGroupState, group);
-          set(configsState, { Recommended: recommendedConfig });
+      <AppStateProvider
+        initialState={{
+          activeStudy: study,
+          activeGroup: group,
+          configs: { Recommended: recommendedConfig },
         }}
       >
         <MemoryRouter
@@ -151,12 +147,14 @@ describe('study data views', () => {
             '/study/Study Alpha/Control/Participant 1',
           ]}
         >
-          <Route
-            path="/study/:studyName/:groupName/:respondentName"
-            component={Respondent}
-          />
+          <Routes>
+            <Route
+              path="/study/:studyName/:groupName/:respondentName"
+              element={<Respondent />}
+            />
+          </Routes>
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     expect(send).toHaveBeenCalledWith(

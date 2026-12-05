@@ -1,5 +1,4 @@
-import { useRecoilState } from 'recoil';
-import { activeGroupState, activeStudyState } from '../../../assets/state';
+import { useActiveGroupState, useActiveStudyState } from '../../../assets/state';
 import { Routes } from '../../../routes';
 import Table, { IRecord } from '../../molecules/Table';
 
@@ -85,8 +84,8 @@ interface IProps {
 
 export default function RespondentTable(props: IProps) {
   const { respondents, segmentName, handleOnDelete } = props;
-  const [activeStudy] = useRecoilState(activeStudyState);
-  const [activeGroup] = useRecoilState(activeGroupState);
+  const [activeStudy] = useActiveStudyState();
+  const [activeGroup] = useActiveGroupState();
 
   const records = createRecords(respondents);
   const baseRoute = `${Routes.Group(activeStudy.name, activeGroup.name)}/`;

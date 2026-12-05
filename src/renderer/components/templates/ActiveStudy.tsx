@@ -1,5 +1,6 @@
-import { RouteComponentProps } from 'react-router';
+import { useParams } from 'react-router-dom';
 import styled from 'styled-components';
+import type { ReactElement } from 'react';
 import packageJson from '../../../../package.json';
 import StudyNav from '../organisms/navbar/StudyNav';
 
@@ -29,12 +30,9 @@ interface MatchParams {
   respondentName?: string;
 }
 
-type MatchProps = RouteComponentProps<MatchParams>;
-
 interface IProps {
-  children: (JSX.Element | undefined)[] | JSX.Element;
-  Loader?: JSX.Element | undefined;
-  routerProps: MatchProps;
+  children: (ReactElement | undefined)[] | ReactElement;
+  Loader?: ReactElement | undefined;
 }
 
 const Styled = styled.div`
@@ -54,9 +52,9 @@ const Main = styled.main`
 `;
 
 export default function ActiveStudy(props: IProps) {
-  const { Loader, children, routerProps } = props;
+  const { Loader, children } = props;
   const title = packageJson.build.productName;
-  const { studyName, groupName, respondentName } = routerProps.match.params;
+  const { studyName, groupName, respondentName } = useParams<keyof MatchParams>();
 
   document.title = new TitleBuilder(title)
     .addLevel(studyName)

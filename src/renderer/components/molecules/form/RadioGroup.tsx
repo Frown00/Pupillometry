@@ -1,9 +1,10 @@
 import { Form, Radio } from 'antd';
+import type { ReactElement } from 'react';
 
 interface IProps {
   name: string;
   label: string;
-  children: JSX.Element[];
+  children: ReactElement[];
   required?: boolean;
   disabled?: boolean;
 }

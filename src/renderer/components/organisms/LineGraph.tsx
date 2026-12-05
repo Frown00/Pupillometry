@@ -490,7 +490,9 @@ export default class LineGraph extends React.Component<IProps, IState> {
               <div className="svg">
                 <svg
                   className="container"
-                  ref={(ref: SVGSVGElement) => (this.ref = ref)}
+                  ref={(ref: SVGSVGElement | null) => {
+                    if (ref) this.ref = ref;
+                  }}
                   width="500"
                   height="500"
                 />

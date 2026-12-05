@@ -1,11 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { AppStateProvider } from '../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import testingConfigJson from '../../../../main/pupillary/configs/just-testing.json';
 import { State } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
-import { configsState } from '../../../assets/state';
 import TestPage from '../Test';
 
 const testingConfig = testingConfigJson as IConfig;
@@ -26,15 +25,13 @@ describe('TestPage', () => {
       .mockImplementation(() => undefined);
 
     const { unmount } = render(
-      <RecoilRoot
-        initializeState={({ set }) => {
-          set(configsState, { 'Just testing': testingConfig });
-        }}
+      <AppStateProvider
+        initialState={{ configs: { 'Just testing': testingConfig } }}
       >
         <MemoryRouter>
           <TestPage />
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Process' }));

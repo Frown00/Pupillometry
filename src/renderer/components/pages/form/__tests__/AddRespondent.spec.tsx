@@ -6,17 +6,12 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AppStateProvider } from '../../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../../main/pupillary/configs/recommended.json';
 import { State } from '../../../../../ipc/interfaces';
 import IpcService from '../../../../IpcService';
-import {
-  activeGroupState,
-  activeStudyState,
-  configsState,
-} from '../../../../assets/state';
 import AddRespondent from '../AddRespondent';
 
 const recommendedConfig = recommendedConfigJson as IConfig;
@@ -28,25 +23,28 @@ const group: IGroup = study.groups[0];
 
 function renderAddRespondent() {
   return render(
-    <RecoilRoot
-      initializeState={({ set }) => {
-        set(activeStudyState, study);
-        set(activeGroupState, group);
-        set(configsState, { Recommended: recommendedConfig });
+    <AppStateProvider
+      initialState={{
+        activeStudy: study,
+        activeGroup: group,
+        configs: { Recommended: recommendedConfig },
       }}
     >
       <MemoryRouter
         initialEntries={['/form/Study Alpha/Group Alpha/addRespondent']}
       >
-        <Route
-          path="/form/:studyName/:groupName/addRespondent"
-          component={AddRespondent}
-        />
-        <Route path="/study/:studyName/:groupName">
-          <div>Group details</div>
-        </Route>
+        <Routes>
+          <Route
+            path="/form/:studyName/:groupName/addRespondent"
+            element={<AddRespondent />}
+          />
+          <Route
+            path="/study/:studyName/:groupName"
+            element={<div>Group details</div>}
+          />
+        </Routes>
       </MemoryRouter>
-    </RecoilRoot>
+    </AppStateProvider>
   );
 }
 

@@ -1,16 +1,15 @@
 /* eslint-disable consistent-return */
 import { useEffect, useState } from 'react';
-import { RouteComponentProps } from 'react-router';
-import { useRecoilState } from 'recoil';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Space } from 'antd';
 import {
   IStudyRequest,
   IStudyResponse,
 } from '../../../ipc/channels/StudyChannel';
 import {
-  activeGroupState,
-  activeStudyState,
-  configsState,
+  useActiveGroupState,
+  useActiveStudyState,
+  useConfigsState,
 } from '../../assets/state';
 import DefaultLoader from '../atoms/Loader';
 import ActiveStudy from '../templates/ActiveStudy';
@@ -21,24 +20,16 @@ import SegmentedLineGraph from '../organisms/SegmentedLineGraph';
 import { State } from '../../../ipc/interfaces';
 import IpcService from '../../IpcService';
 
-interface MatchParams {
-  studyName: string;
-  groupName: string;
-  respondentName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
-export default function Respondent(props: MatchProps) {
-  const { match, history } = props;
-  const { respondentName } = match.params;
+export default function Respondent() {
+  const { respondentName = '' } = useParams<{ respondentName: string }>();
+  const navigate = useNavigate();
   const [isLoading, setLoading] = useState(true);
   const [respondent, setRespondent] = useState<IPupillometryResult | null>(
     null
   );
-  const [activeStudy] = useRecoilState(activeStudyState);
-  const [activeGroup, setActiveGroup] = useRecoilState(activeGroupState);
-  const [configs] = useRecoilState(configsState);
+  const [activeStudy] = useActiveStudyState();
+  const [activeGroup, setActiveGroup] = useActiveGroupState();
+  const [configs] = useConfigsState();
 
   useEffect(() => {
     const request: IStudyRequest = {
@@ -125,11 +116,11 @@ export default function Respondent(props: MatchProps) {
     </Title>
   );
   return (
-    <ActiveStudy routerProps={props} Loader={loader}>
+    <ActiveStudy Loader={loader}>
       <Space>
         <Title level={2}>{respondentName}</Title>
       </Space>
-      <Space direction="vertical">
+      <Space orientation="vertical">
         <Space style={{ display: 'flex', justifyContent: 'space-between' }}>
           <Title level={2}>Overview</Title>
           <SelectWithSearch
@@ -137,7 +128,7 @@ export default function Respondent(props: MatchProps) {
             placeholder="Select respondent"
             baseRoute={`/study/${activeStudy.name}/${activeGroup.name}`}
             width={200}
-            history={history}
+            navigate={navigate}
           />
         </Space>
         <Text>Config: {config?.name ?? 'NO CONFIG'}</Text>

@@ -5,7 +5,6 @@ interface IProps {
     | 'default'
     | 'link'
     | 'text'
-    | 'ghost'
     | 'primary'
     | 'dashed'
     | undefined;

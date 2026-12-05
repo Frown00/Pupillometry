@@ -1,6 +1,6 @@
 /* eslint-disable react/require-default-props */
 /* eslint-disable react/no-unused-prop-types */
-import { message, Segmented, Space, Tabs } from 'antd';
+import { message, Segmented, Space } from 'antd';
 import { SegmentedValue } from 'antd/lib/segmented';
 import d3ToPng from 'd3-svg-to-png';
 import { useState } from 'react';
@@ -9,7 +9,6 @@ import SlidingTabs from '../molecules/SlidingTabs';
 import LineGraph from './LineGraph';
 import Metrics from './Metrics';
 
-const { TabPane } = Tabs;
 
 interface IProps {
   segments: IPupillometry[];
@@ -157,9 +156,11 @@ export default function SegmentedLineGraph(props: IProps) {
     }
   };
 
-  const panes = segments.map((s) => (
-    <TabPane tab={`${s.name}`} key={s.name}>
-      <Space direction="vertical">
+  const panes = segments.map((s) => ({
+    key: s.name,
+    label: s.name,
+    children: (
+      <Space orientation="vertical">
         <Button onClick={() => void exportChart(s.name)}>
           Generate PNG
         </Button>
@@ -179,12 +180,12 @@ export default function SegmentedLineGraph(props: IProps) {
           isSmoothed={config.smoothing.on}
         />
       </Space>
-    </TabPane>
-  ));
+    ),
+  }));
   const width = Math.max(900, config.chart.width + 10);
   const height = config.chart.height + 250;
   return (
-    <Space direction="vertical">
+    <Space orientation="vertical">
       <Segmented
         options={chartOptions}
         onChange={(v: SegmentedValue) => onChange(v)}

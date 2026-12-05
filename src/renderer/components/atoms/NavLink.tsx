@@ -1,5 +1,6 @@
 import { NavLink as RouterNavLink } from 'react-router-dom';
 import styled from 'styled-components';
+import type { ReactElement } from 'react';
 import color from '../../assets/color';
 
 const StyledNavLink = styled(RouterNavLink)`
@@ -17,7 +18,7 @@ const StyledNavLink = styled(RouterNavLink)`
 `;
 
 interface IProps {
-  children: JSX.Element;
+  children: ReactElement;
   title: string;
   to: string;
 }
@@ -25,7 +26,7 @@ interface IProps {
 export default function NavLink(props: IProps) {
   const { children, title, to } = props;
   return (
-    <StyledNavLink exact to={to} title={title}>
+    <StyledNavLink to={to} title={title}>
       {children}
     </StyledNavLink>
   );

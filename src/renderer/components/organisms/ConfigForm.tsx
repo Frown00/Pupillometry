@@ -7,9 +7,7 @@ import SwitchItem from '../molecules/form/SwitchItem';
 import TextItem from '../molecules/form/TextItem';
 import Form from './Form';
 
-const { Panel } = Collapse;
 const { Option } = Select;
-const { TabPane } = Tabs;
 
 export interface IConfigFormValues extends Record<string, FlattenedValue> {
   name: string;
@@ -90,10 +88,24 @@ const ConfigForm = (props: IProps) => {
       reservedValues={['recommended', 'Just testing']}
     />,
 
-    <Tabs key="options" type="card">
-      <TabPane tab="General" key="1">
-        <Collapse key="collapse" accordion>
-          <Panel header="File" key="11">
+    <Tabs
+      key="options"
+      type="card"
+      items={[
+        {
+          key: '1',
+          label: 'General',
+          children: (
+            <>
+              <Collapse
+                key="collapse"
+                accordion
+                items={[
+                  {
+                    key: '11',
+                    label: 'File',
+                    children: (
+                      <>
             <TextItem
               name="file.separator"
               label="Separator"
@@ -124,8 +136,14 @@ const ConfigForm = (props: IProps) => {
               label="Segment Active"
               reservedValues={[]}
             />
-          </Panel>
-          <Panel header="Chart" key="12">
+                      </>
+                    ),
+                  },
+                  {
+                    key: '12',
+                    label: 'Chart',
+                    children: (
+                      <>
             <NumberItem
               name="chart.width"
               label="Width [px]"
@@ -178,8 +196,14 @@ const ConfigForm = (props: IProps) => {
                 ]}
               </Select>
             </AntForm.Item>
-          </Panel>
-          <Panel header="Measurement" key="13">
+                      </>
+                    ),
+                  },
+                  {
+                    key: '13',
+                    label: 'Measurement',
+                    children: (
+                      <>
             <SelectItem
               name="measurement.eye"
               label="Eye"
@@ -210,8 +234,14 @@ const ConfigForm = (props: IProps) => {
               label="Time windows"
               reservedValues={[]}
             />
-          </Panel>
-          <Panel header="Validity" key="14">
+                      </>
+                    ),
+                  },
+                  {
+                    key: '14',
+                    label: 'Validity',
+                    children: (
+                      <>
             <NumberItem
               name="validity.missing"
               label="Missing [%]"
@@ -233,12 +263,27 @@ const ConfigForm = (props: IProps) => {
               max={10}
               step={1}
             />
-          </Panel>
-        </Collapse>
-      </TabPane>
-      <TabPane tab="Markers / Filters" key="2">
-        <Collapse key="collapse" accordion>
-          <Panel header="Out of range" key="21">
+                      </>
+                    ),
+                  },
+                ]}
+              />
+            </>
+          ),
+        },
+        {
+          key: '2',
+          label: 'Markers / Filters',
+          children: (
+            <Collapse
+              key="collapse"
+              accordion
+              items={[
+                {
+                  key: '21',
+                  label: 'Out of range',
+                  children: (
+                    <>
             <NumberItem
               name="markers.outOfRange.min"
               label="Min [mm]"
@@ -255,8 +300,14 @@ const ConfigForm = (props: IProps) => {
               step={0.1}
               required
             />
-          </Panel>
-          <Panel header="Dilation Speed" key="22">
+                    </>
+                  ),
+                },
+                {
+                  key: '22',
+                  label: 'Dilation Speed',
+                  children: (
+                    <>
             <SwitchItem
               name="markers.dilatationSpeed.on"
               label="Use"
@@ -299,8 +350,14 @@ const ConfigForm = (props: IProps) => {
               max={5000}
               step={0.1}
             />
-          </Panel>
-          <Panel header="Trendline Deviation" key="23">
+                    </>
+                  ),
+                },
+                {
+                  key: '23',
+                  label: 'Trendline Deviation',
+                  children: (
+                    <>
             <SwitchItem
               name="markers.trendlineDeviation.on"
               label="Use"
@@ -359,8 +416,14 @@ const ConfigForm = (props: IProps) => {
               max={5000}
               step={0.1}
             />
-          </Panel>
-          <Panel header="Temporally Isolated Samples" key="24">
+                    </>
+                  ),
+                },
+                {
+                  key: '24',
+                  label: 'Temporally Isolated Samples',
+                  children: (
+                    <>
             <SwitchItem
               name="markers.temporallyIsolatedSamples.on"
               label="Use"
@@ -383,12 +446,26 @@ const ConfigForm = (props: IProps) => {
               step={1}
               required
             />
-          </Panel>
-        </Collapse>
-      </TabPane>
-      <TabPane tab="Estimation Improvement" key="3">
-        <Collapse key="collapse" accordion>
-          <Panel header="Resampling" key="31">
+                    </>
+                  ),
+                },
+              ]}
+            />
+          ),
+        },
+        {
+          key: '3',
+          label: 'Estimation Improvement',
+          children: (
+            <Collapse
+              key="collapse"
+              accordion
+              items={[
+                {
+                  key: '31',
+                  label: 'Resampling',
+                  children: (
+                    <>
             <SwitchItem
               name="resampling.on"
               label="Use"
@@ -411,8 +488,14 @@ const ConfigForm = (props: IProps) => {
               step={1}
               required
             />
-          </Panel>
-          <Panel header="Smoothing" key="32">
+                    </>
+                  ),
+                },
+                {
+                  key: '32',
+                  label: 'Smoothing',
+                  children: (
+                    <>
             <SwitchItem
               name="smoothing.on"
               label="Use"
@@ -427,10 +510,15 @@ const ConfigForm = (props: IProps) => {
               step={1}
               required
             />
-          </Panel>
-        </Collapse>
-      </TabPane>
-    </Tabs>,
+                    </>
+                  ),
+                },
+              ]}
+            />
+          ),
+        },
+      ]}
+    />,
   ];
 
   const onFinish = (values: IConfigFormValues) => {

@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { AppStateProvider } from '../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { State } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
@@ -24,11 +24,11 @@ describe('StartingPage', () => {
     );
 
     render(
-      <RecoilRoot>
+      <AppStateProvider>
         <MemoryRouter>
           <StartingPage />
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     expect(send).toHaveBeenCalledWith(

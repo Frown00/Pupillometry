@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { RouteComponentProps } from 'react-router-dom';
-import { useRecoilState } from 'recoil';
+import { useNavigate, useParams } from 'react-router-dom';
 import { IPupillometryRequest } from '../../../ipc/channels/PupillometryChannel';
 import {
   IStudyRequest,
   IStudyResponse,
 } from '../../../ipc/channels/StudyChannel';
-import { activeGroupState, activeStudyState } from '../../assets/state';
+import { useActiveGroupState, useActiveStudyState } from '../../assets/state';
 import { Routes } from '../../routes';
 import { removeElement } from '../../../util';
 import ButtonGroup from '../molecules/ButtonGroup';
@@ -19,24 +18,19 @@ import DefaultLoader from '../atoms/Loader';
 import IpcService from '../../IpcService';
 import { ChannelNames, State } from '../../../ipc/interfaces';
 
-interface MatchParams {
-  studyName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
-export default function Study(props: MatchProps) {
+export default function Study() {
   const [isLoading, setLoading] = useState(false);
-  const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
-  const [activeGroup, setActiveGroup] = useRecoilState(activeGroupState);
+  const [activeStudy, setActiveStudy] = useActiveStudyState();
+  const [activeGroup, setActiveGroup] = useActiveGroupState();
+  const { studyName = '' } = useParams<{ studyName: string }>();
+  const navigate = useNavigate();
 
   useEffect(() => {
     // activate
-    const { match } = props;
     const request: IStudyRequest = {
       method: 'readOne',
       query: {
-        name: match.params.studyName,
+        name: studyName,
       },
     };
     const responseChannel = IpcService.send('study', request);
@@ -56,11 +50,9 @@ export default function Study(props: MatchProps) {
     return () => {
       IpcService.removeAllListeners(responseChannel);
     };
-  }, [props, setActiveStudy, setActiveGroup, activeGroup.name]);
+  }, [studyName, setActiveStudy, setActiveGroup, activeGroup.name]);
 
   const handleOnDelete = (record: IGroupRecord) => {
-    const { match } = props;
-    const { studyName } = match.params;
     const { groups } = activeStudy;
     const request: IStudyRequest = {
       method: 'deleteOne',
@@ -78,8 +70,6 @@ export default function Study(props: MatchProps) {
     });
   };
 
-  const { match, history } = props;
-  const { studyName } = match.params;
   const loader = isLoading ? <DefaultLoader /> : undefined;
 
   const exportSamples = () => {
@@ -91,14 +81,16 @@ export default function Study(props: MatchProps) {
   };
 
   return (
-    <ActiveStudy routerProps={props} Loader={loader}>
+    <ActiveStudy Loader={loader}>
       <RouteLink
         to={Routes.NewGroup(studyName)}
         Wrapper={() => <Button type="primary">New Group</Button>}
       />
       <ButtonGroup>
         <Button
-          onClick={() => history.push(Routes.Export(activeStudy.name))}
+          onClick={() => {
+            void navigate(Routes.Export(activeStudy.name));
+          }}
           type="default"
         >
           Export Metrics

@@ -6,31 +6,31 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AppStateProvider } from '../../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../../main/pupillary/configs/recommended.json';
 import { State } from '../../../../../ipc/interfaces';
 import IpcService from '../../../../IpcService';
-import { configsState } from '../../../../assets/state';
 import NewStudy from '../NewStudy';
 
 const recommendedConfig = recommendedConfigJson as IConfig;
 
 function renderNewStudy() {
   render(
-    <RecoilRoot
-      initializeState={({ set }) => {
-        set(configsState, { Recommended: recommendedConfig });
-      }}
+    <AppStateProvider
+      initialState={{ configs: { Recommended: recommendedConfig } }}
     >
       <MemoryRouter initialEntries={['/form/newStudy']}>
-        <Route path="/form/newStudy" component={NewStudy} />
-        <Route path="/study/:studyName">
-          <div>Study details</div>
-        </Route>
+        <Routes>
+          <Route path="/form/newStudy" element={<NewStudy />} />
+          <Route
+            path="/study/:studyName"
+            element={<div>Study details</div>}
+          />
+        </Routes>
       </MemoryRouter>
-    </RecoilRoot>
+    </AppStateProvider>
   );
 }
 
