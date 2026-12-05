@@ -2,7 +2,7 @@
 import { Table as AntdTable, Button, Space } from 'antd';
 import { ColumnType, ColumnsType, TableProps } from 'antd/lib/table';
 import type { SorterResult } from 'antd/lib/table/interface';
-import React from 'react';
+import { useState } from 'react';
 import styled from 'styled-components';
 import RouteLink from '../atoms/RouteLink';
 import color from '../../assets/color';
@@ -16,10 +16,6 @@ export interface IRecord {
 interface IAction<T extends IRecord> {
   name: string;
   handler: (record: T) => void;
-}
-
-interface IState<T extends IRecord> {
-  sortedInfo: SorterResult<T> | null;
 }
 
 interface IProps<T extends IRecord> {
@@ -37,35 +33,27 @@ const TableLink = styled.div`
   }
 `;
 
-export default class Table<T extends IRecord> extends React.Component<
-  IProps<T>,
-  IState<T>
-> {
-  constructor(props: IProps<T>) {
-    super(props);
-    this.state = {
-      sortedInfo: null,
-    };
-    this.handleChange = this.handleChange.bind(this);
-    this.clearAll = this.clearAll.bind(this);
-    this.buildTableColumns = this.buildTableColumns.bind(this);
-  }
+export default function Table<T extends IRecord>(props: IProps<T>) {
+  const [sortedInfo, setSortedInfo] = useState<SorterResult<T> | null>(null);
+  const { records, pageSize, baseRoute, handleOnDelete } = props;
 
-  handleChange: NonNullable<TableProps<T>['onChange']> = (
+  const handleChange: NonNullable<TableProps<T>['onChange']> = (
     _pagination,
     _filters,
     sorter
   ) => {
-    const sortedInfo = Array.isArray(sorter) ? sorter[0] ?? null : sorter;
-    this.setState({ sortedInfo });
+    setSortedInfo(Array.isArray(sorter) ? sorter[0] ?? null : sorter);
   };
 
-  clearAll = () => {
-    this.setState({ sortedInfo: null });
+  const clearAll = () => {
+    setSortedInfo(null);
   };
 
-  buildTableColumns(record: T, baseRoute: string, actions: IAction<T>[]) {
-    const { sortedInfo } = this.state;
+  const buildTableColumns = (
+    record: T,
+    route: string,
+    actions: IAction<T>[]
+  ) => {
     const col: ColumnsType<T> = [];
     const stringSorter = (a: T, b: T, key: string) =>
       String(a[key]).localeCompare(String(b[key]));
@@ -90,7 +78,7 @@ export default class Table<T extends IRecord> extends React.Component<
           c.render = (text) => {
             return (
               <RouteLink
-                to={`${baseRoute}${text}`}
+                to={`${route}${text}`}
                 label={text}
                 Wrapper={TableLink}
               />
@@ -116,29 +104,26 @@ export default class Table<T extends IRecord> extends React.Component<
     col.push(columnActions);
 
     return col;
-  }
+  };
 
-  override render() {
-    const { records, pageSize, baseRoute, handleOnDelete } = this.props;
-    const actions: IAction<T>[] = [];
-    const record = records?.[0] ?? null;
-    if (handleOnDelete)
-      actions.push({ name: 'delete', handler: handleOnDelete });
-    const columns = record
-      ? this.buildTableColumns(record, baseRoute, actions)
-      : [];
-    return (
-      <>
-        <Space style={{ marginBottom: 16 }}>
-          <Button onClick={this.clearAll}>Clear sorters</Button>
-        </Space>
-        <AntdTable
-          columns={columns}
-          pagination={{ pageSize }}
-          dataSource={records}
-          onChange={this.handleChange}
-        />
-      </>
-    );
-  }
+  const actions: IAction<T>[] = [];
+  const record = records?.[0] ?? null;
+  if (handleOnDelete)
+    actions.push({ name: 'delete', handler: handleOnDelete });
+  const columns = record
+    ? buildTableColumns(record, baseRoute, actions)
+    : [];
+  return (
+    <>
+      <Space style={{ marginBottom: 16 }}>
+        <Button onClick={clearAll}>Clear sorters</Button>
+      </Space>
+      <AntdTable
+        columns={columns}
+        pagination={{ pageSize }}
+        dataSource={records}
+        onChange={handleChange}
+      />
+    </>
+  );
 }

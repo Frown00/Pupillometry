@@ -30,3 +30,17 @@ Validation:
 Environment limitations:
 - The local macOS shell initially had no `node` on `PATH`; validation used the repository-compatible Node 26 installation.
 - `npm ci` could not run the Husky prepare hook because the sandbox blocked `.husky/_`; dependencies were installed with `npm ci --ignore-scripts`.
+
+## React class conversion
+
+Status: implemented
+
+- Converted the stateful table wrapper to a function component using `useState`; sorting and delete behavior is preserved.
+- Removed the unused loading state from `LineGraph`; the component keeps its existing class lifecycle because the complex imperative D3 integration is clearer with its isolated mount/update/unmount cleanup.
+- Added UI coverage for table sorting cleanup/delete actions and for `LineGraph` mount, rerender, StrictMode, and unmount cleanup.
+
+Validation:
+- Targeted UI tests: 2 files, 2 tests passed.
+- `npm run lint`
+- `npm test`: 43 files, 167 tests passed.
+- `npm run build`

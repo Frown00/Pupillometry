@@ -1,7 +1,6 @@
 /* eslint-disable no-return-assign */
 import React from 'react';
 import * as d3 from 'd3';
-import DefaultLoader from '../atoms/Loader';
 import Color from '../../assets/color';
 import type { ChartOption } from './SegmentedLineGraph';
 
@@ -12,12 +11,7 @@ interface IProps {
   samples: IPupillometry;
   chartType: ChartOption;
 }
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-interface IState {
-  isLoading: boolean;
-}
-
-export default class LineGraph extends React.Component<IProps, IState> {
+export default class LineGraph extends React.Component<IProps> {
   private static drawLine<
     Datum,
     ParentElement extends d3.BaseType,
@@ -52,13 +46,6 @@ export default class LineGraph extends React.Component<IProps, IState> {
   }
 
   ref!: SVGSVGElement;
-
-  constructor(props: IProps) {
-    super(props);
-    this.state = {
-      isLoading: false,
-    };
-  }
 
   override componentDidMount() {
     // activate
@@ -478,29 +465,22 @@ export default class LineGraph extends React.Component<IProps, IState> {
   }
 
   override render() {
-    const { isLoading } = this.state;
     const { samples } = this.props;
     return (
       <div>
-        {isLoading ? (
-          <DefaultLoader />
+        {samples.samples.length ? (
+          <div className="svg">
+            <svg
+              className="container"
+              ref={(ref: SVGSVGElement | null) => {
+                if (ref) this.ref = ref;
+              }}
+              width="500"
+              height="500"
+            />
+          </div>
         ) : (
-          <>
-            {samples.samples.length ? (
-              <div className="svg">
-                <svg
-                  className="container"
-                  ref={(ref: SVGSVGElement | null) => {
-                    if (ref) this.ref = ref;
-                  }}
-                  width="500"
-                  height="500"
-                />
-              </div>
-            ) : (
-              ''
-            )}
-          </>
+          ''
         )}
       </div>
     );
