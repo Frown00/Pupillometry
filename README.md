@@ -165,6 +165,28 @@ The packaged renderer uses the secure `pupillometry://app` origin for its
 bundled files; development continues to use the Forge Vite server. The existing
 content security policy applies to both.
 
+## Manual Releases
+
+To build and distribute release packages manually:
+
+1. Commit and push the changes intended for release.
+2. Open the GitHub repository, select **Actions**, and choose **Manual release builds**.
+3. Click **Run workflow**, select the source branch, and start the workflow.
+4. Wait for all four build jobs to finish:
+   - macOS arm64
+   - macOS x64
+   - Windows x64
+   - Linux x64
+5. Open the completed workflow run and download the matching artifact:
+   - `pupillometry-darwin-arm64`
+   - `pupillometry-darwin-x64`
+   - `pupillometry-win32-x64`
+   - `pupillometry-linux-x64`
+6. Publish the downloaded ZIP files as a GitHub Release only if and when they have been reviewed.
+
+The workflow does not create a GitHub Release or publish automatic updates.
+The application does not check for updates or download them in the background.
+
 ## Tech Stack
 
 - Electron
