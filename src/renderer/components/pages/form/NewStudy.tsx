@@ -1,11 +1,10 @@
-import { useRecoilState } from 'recoil';
 import { useState } from 'react';
 import { message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { IStudyRequest } from '../../../../ipc/channels/StudyChannel';
 import IpcService from '../../../IpcService';
 import TextItem from '../../molecules/form/TextItem';
-import { configsState, studiesState } from '../../../assets/state';
+import { useConfigsState, useStudiesState } from '../../../assets/state';
 import General from '../../templates/General';
 import Form from '../../organisms/Form';
 import { State } from '../../../../ipc/interfaces';
@@ -16,8 +15,8 @@ interface IStudyFormValues {
 
 const NewStudy = () => {
   const navigate = useNavigate();
-  const [configs] = useRecoilState(configsState);
-  const [studies] = useRecoilState(studiesState);
+  const [configs] = useConfigsState();
+  const [studies] = useStudiesState();
   const [isLoading, setLoading] = useState(false);
 
   const onFinish = (values: IStudyFormValues) => {

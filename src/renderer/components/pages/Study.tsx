@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useRecoilState } from 'recoil';
 import { IPupillometryRequest } from '../../../ipc/channels/PupillometryChannel';
 import {
   IStudyRequest,
   IStudyResponse,
 } from '../../../ipc/channels/StudyChannel';
-import { activeGroupState, activeStudyState } from '../../assets/state';
+import { useActiveGroupState, useActiveStudyState } from '../../assets/state';
 import { Routes } from '../../routes';
 import { removeElement } from '../../../util';
 import ButtonGroup from '../molecules/ButtonGroup';
@@ -21,8 +20,8 @@ import { ChannelNames, State } from '../../../ipc/interfaces';
 
 export default function Study() {
   const [isLoading, setLoading] = useState(false);
-  const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
-  const [activeGroup, setActiveGroup] = useRecoilState(activeGroupState);
+  const [activeStudy, setActiveStudy] = useActiveStudyState();
+  const [activeGroup, setActiveGroup] = useActiveGroupState();
   const { studyName = '' } = useParams<{ studyName: string }>();
   const navigate = useNavigate();
 

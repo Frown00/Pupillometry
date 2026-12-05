@@ -1,8 +1,7 @@
 import { PlusCircleFilled } from '@ant-design/icons';
 import { Button, Form, Select } from 'antd';
 import { useEffect } from 'react';
-import { useRecoilState } from 'recoil';
-import { taskGroupsState } from '../../assets/state';
+import { useTaskGroupsState } from '../../assets/state';
 import TextItem from '../molecules/form/TextItem';
 
 const { Option } = Select;
@@ -14,7 +13,7 @@ interface IProps {
 
 export default function CreateTaskGroup(props: IProps) {
   const [form] = Form.useForm();
-  const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
+  const [taskGroups, setTaskGroupsState] = useTaskGroupsState();
   const { groupName, values } = props;
   useEffect(() => {
     form.resetFields();
@@ -59,7 +58,7 @@ export default function CreateTaskGroup(props: IProps) {
           {options}
         </Select>
       </Form.Item>
-      <Button type="ghost" htmlType="submit" block>
+      <Button htmlType="submit" block>
         <PlusCircleFilled />
         Add Group
       </Button>

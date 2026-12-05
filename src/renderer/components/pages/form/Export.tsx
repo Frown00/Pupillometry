@@ -1,5 +1,4 @@
 import { Divider, List, Select, Space } from 'antd';
-import { useRecoilState } from 'recoil';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { IPupillometryRequest } from '../../../../ipc/channels/PupillometryChannel';
@@ -9,12 +8,12 @@ import { removeElement } from '../../../../util';
 import Button from '../../atoms/Button';
 import ActiveStudy from '../../templates/ActiveStudy';
 import CreateTaskGroup from '../../organisms/CreateTaskGroup';
-import { activeStudyState, taskGroupsState } from '../../../assets/state';
+import { useActiveStudyState, useTaskGroupsState } from '../../../assets/state';
 import Title from '../../atoms/Title';
 
 const { Option } = Select;
 const TaskGroupList = () => {
-  const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
+  const [taskGroups, setTaskGroupsState] = useTaskGroupsState();
   const groupCards: ReactElement[] = [];
 
   const onDelete = (groupName: string, taskGroupName: string) => {
@@ -83,8 +82,8 @@ const TaskGroupList = () => {
 };
 
 export default function Export() {
-  const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
-  const [activeStudy] = useRecoilState(activeStudyState);
+  const [taskGroups, setTaskGroupsState] = useTaskGroupsState();
+  const [activeStudy] = useActiveStudyState();
   const [selectedGroupId, setSelectedGroupId] = useState<number>(0);
 
   const onClick = () => {

@@ -7,12 +7,11 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { AppStateProvider } from '../../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../../main/pupillary/configs/recommended.json';
 import { State } from '../../../../../ipc/interfaces';
 import IpcService from '../../../../IpcService';
-import { activeStudyState, configsState } from '../../../../assets/state';
 import NewGroup from '../NewGroup';
 
 const recommendedConfig = recommendedConfigJson as IConfig;
@@ -20,10 +19,10 @@ const study: IStudy = { name: 'Study Alpha', groups: [] };
 
 function renderNewGroup() {
   return render(
-    <RecoilRoot
-      initializeState={({ set }) => {
-        set(activeStudyState, study);
-        set(configsState, { Recommended: recommendedConfig });
+    <AppStateProvider
+      initialState={{
+        activeStudy: study,
+        configs: { Recommended: recommendedConfig },
       }}
     >
       <MemoryRouter initialEntries={['/form/Study Alpha/newGroup']}>
@@ -38,7 +37,7 @@ function renderNewGroup() {
           />
         </Routes>
       </MemoryRouter>
-    </RecoilRoot>
+    </AppStateProvider>
   );
 }
 

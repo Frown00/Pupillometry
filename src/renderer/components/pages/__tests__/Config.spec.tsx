@@ -7,12 +7,11 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { AppStateProvider } from '../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../main/pupillary/configs/recommended.json';
 import { State } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
-import { configsState } from '../../../assets/state';
 import Config from '../Config';
 
 const recommendedConfig = recommendedConfigJson as IConfig;
@@ -30,10 +29,8 @@ describe('Config', () => {
     const on = vi.spyOn(IpcService, 'on').mockImplementation(() => undefined);
 
     render(
-      <RecoilRoot
-        initializeState={({ set }) => {
-          set(configsState, { Recommended: recommendedConfig });
-        }}
+      <AppStateProvider
+        initialState={{ configs: { Recommended: recommendedConfig } }}
       >
         <MemoryRouter initialEntries={['/config']}>
           <Routes>
@@ -41,7 +38,7 @@ describe('Config', () => {
             <Route path="/" element={<div>Study list</div>} />
           </Routes>
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {

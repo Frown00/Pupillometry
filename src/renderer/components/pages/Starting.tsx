@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useRecoilState } from 'recoil';
 import { Modal } from 'antd';
 import {
   IConfigRequest,
@@ -18,14 +17,14 @@ import Button from '../atoms/Button';
 import Title from '../atoms/Title';
 import ButtonGroup from '../molecules/ButtonGroup';
 import StudyTable, { IStudyRecord } from '../organisms/table/StudyTable';
-import { configsState, studiesState } from '../../assets/state';
+import { useConfigsState, useStudiesState } from '../../assets/state';
 import DefaultLoader from '../atoms/Loader';
 import { State } from '../../../ipc/interfaces';
 
 export default function StartingPage() {
   const [isLoading, setLoading] = useState(false);
-  const [studies, setStudies] = useRecoilState(studiesState);
-  const [, setConfigs] = useRecoilState(configsState);
+  const [studies, setStudies] = useStudiesState();
+  const [, setConfigs] = useConfigsState();
   // LOAD STUDIES
   useEffect(() => {
     const request: IStudyRequest = {

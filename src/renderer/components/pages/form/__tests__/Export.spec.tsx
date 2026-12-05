@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { AppStateProvider } from '../../../../assets/state';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ChannelNames } from '../../../../../ipc/interfaces';
 import IpcService from '../../../../IpcService';
-import { activeStudyState, taskGroupsState } from '../../../../assets/state';
 import Export from '../Export';
 
 const study: IStudy = {
@@ -27,11 +26,8 @@ describe('Export', () => {
       .mockReturnValue('pupillometry_response_1');
 
     render(
-      <RecoilRoot
-        initializeState={({ set }) => {
-          set(activeStudyState, study);
-          set(taskGroupsState, taskGroups);
-        }}
+      <AppStateProvider
+        initialState={{ activeStudy: study, taskGroups }}
       >
         <MemoryRouter initialEntries={['/export/study/Study Alpha']}>
           <Routes>
@@ -41,7 +37,7 @@ describe('Export', () => {
             />
           </Routes>
         </MemoryRouter>
-      </RecoilRoot>
+      </AppStateProvider>
     );
 
     expect(screen.getByText('Reading tasks')).toBeTruthy();

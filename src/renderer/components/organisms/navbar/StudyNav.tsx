@@ -1,4 +1,3 @@
-import { useRecoilState } from 'recoil';
 import styled from 'styled-components';
 import {
   ExperimentOutlined,
@@ -8,7 +7,7 @@ import {
   TeamOutlined,
 } from '@ant-design/icons';
 import NavLink from '../../atoms/NavLink';
-import { activeGroupState, activeStudyState } from '../../../assets/state';
+import { useActiveGroupState, useActiveStudyState } from '../../../assets/state';
 import color from '../../../assets/color';
 import { Routes } from '../../../routes';
 import RouteLink from '../../atoms/RouteLink';
@@ -36,8 +35,8 @@ const Subdivided = styled.div`
 `;
 
 export default function StudyNav() {
-  const [activeStudy] = useRecoilState(activeStudyState);
-  const [activeGroup] = useRecoilState(activeGroupState);
+  const [activeStudy] = useActiveStudyState();
+  const [activeGroup] = useActiveGroupState();
   return (
     <Styled>
       <RouteLink to={Routes.Starting} Wrapper={Logo} />

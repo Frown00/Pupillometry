@@ -1,9 +1,8 @@
 import { Button, Select } from 'antd';
 import { useEffect, useState } from 'react';
-import { useRecoilState } from 'recoil';
 import { State } from '../../../ipc/interfaces';
 import { unflattenObject } from '../../util/flattenObject';
-import { configsState } from '../../assets/state';
+import { useConfigsState } from '../../assets/state';
 import Title from '../atoms/Title';
 import ConfigForm, { IConfigFormValues } from '../organisms/ConfigForm';
 import SegmentedLineGraph from '../organisms/SegmentedLineGraph';
@@ -21,7 +20,7 @@ export default function Test() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isConfigMode, setIsConfigMode] = useState<boolean>(false);
   const [pupilData, setPuilData] = useState<IPupillometryResult>();
-  const [configs] = useRecoilState(configsState);
+  const [configs] = useConfigsState();
   const [config, setConfig] = useState<IConfig>(configs['Just testing']);
 
   const responseChannel = 'pupillometry_response';

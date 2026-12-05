@@ -1,4 +1,3 @@
-import { useRecoilState } from 'recoil';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
@@ -7,9 +6,9 @@ import FileSelectItem from '../../molecules/form/FileSelectItem';
 import SelectItem from '../../molecules/form/SelectItem';
 import ActiveStudy from '../../templates/ActiveStudy';
 import {
-  activeGroupState,
-  activeStudyState,
-  configsState,
+  useActiveGroupState,
+  useActiveStudyState,
+  useConfigsState,
 } from '../../../assets/state';
 import Form from '../../organisms/Form';
 import { ProgressLoader } from '../../atoms/Loader';
@@ -32,9 +31,9 @@ const AddRespondent = () => {
   const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
-  const [activeGroup] = useRecoilState(activeGroupState);
-  const [configs] = useRecoilState(configsState);
+  const [activeStudy, setActiveStudy] = useActiveStudyState();
+  const [activeGroup] = useActiveGroupState();
+  const [configs] = useConfigsState();
 
   const onFinish = (values: IRespondentFormValues) => {
     const files = [];

@@ -1,9 +1,8 @@
 import { Button, Col, Row, Select, Space } from 'antd';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useRecoilState } from 'recoil';
 import { Routes } from '../../routes';
-import { activeGroupState, activeStudyState } from '../../assets/state';
+import { useActiveGroupState, useActiveStudyState } from '../../assets/state';
 import { removeElement } from '../../../util';
 import ActiveStudy from '../templates/ActiveStudy';
 import RouteLink from '../atoms/RouteLink';
@@ -27,8 +26,8 @@ function getAllUniqueTasks(respondents: IPupillometryResult[]) {
 
 export default function Group() {
   const [respondents, setRespondents] = useState<IPupillometryResult[]>([]);
-  const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
-  const [activeGroup, setActiveGroup] = useRecoilState(activeGroupState);
+  const [activeStudy, setActiveStudy] = useActiveStudyState();
+  const [activeGroup, setActiveGroup] = useActiveGroupState();
   const [selectedSegment, setSelectedSegment] = useState<string>('');
   const { studyName, groupName = '' } = useParams<{
     studyName: string;

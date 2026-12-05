@@ -1,16 +1,15 @@
 /* eslint-disable consistent-return */
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useRecoilState } from 'recoil';
 import { Space } from 'antd';
 import {
   IStudyRequest,
   IStudyResponse,
 } from '../../../ipc/channels/StudyChannel';
 import {
-  activeGroupState,
-  activeStudyState,
-  configsState,
+  useActiveGroupState,
+  useActiveStudyState,
+  useConfigsState,
 } from '../../assets/state';
 import DefaultLoader from '../atoms/Loader';
 import ActiveStudy from '../templates/ActiveStudy';
@@ -28,9 +27,9 @@ export default function Respondent() {
   const [respondent, setRespondent] = useState<IPupillometryResult | null>(
     null
   );
-  const [activeStudy] = useRecoilState(activeStudyState);
-  const [activeGroup, setActiveGroup] = useRecoilState(activeGroupState);
-  const [configs] = useRecoilState(configsState);
+  const [activeStudy] = useActiveStudyState();
+  const [activeGroup, setActiveGroup] = useActiveGroupState();
+  const [configs] = useConfigsState();
 
   useEffect(() => {
     const request: IStudyRequest = {
