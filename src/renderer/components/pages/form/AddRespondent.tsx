@@ -1,6 +1,6 @@
 import { useRecoilState } from 'recoil';
 import { useState } from 'react';
-import { RouteComponentProps } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import { State } from '../../../../ipc/interfaces';
 import FileSelectItem from '../../molecules/form/FileSelectItem';
@@ -28,15 +28,8 @@ interface IRespondentFormValues {
   config: string;
 }
 
-interface MatchParams {
-  studyName: string;
-  groupName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
-const AddRespondent = (props: MatchProps) => {
-  const { history } = props;
+const AddRespondent = () => {
+  const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
@@ -87,7 +80,7 @@ const AddRespondent = (props: MatchProps) => {
         setLoading(false);
         setProgress(100);
         IpcService.removeAllListeners(responseChannel);
-        history.push(`/study/${activeStudy.name}/${activeGroup.name}`);
+        void navigate(`/study/${activeStudy.name}/${activeGroup.name}`);
         return;
       }
       if (response.state === State.Error) {
@@ -115,7 +108,7 @@ const AddRespondent = (props: MatchProps) => {
   };
 
   return (
-    <ActiveStudy routerProps={props} Loader={loader}>
+    <ActiveStudy Loader={loader}>
       <Form
         initialValues={initialValues}
         items={fields}

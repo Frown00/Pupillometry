@@ -1,6 +1,6 @@
 import { useRecoilState } from 'recoil';
 import { useState } from 'react';
-import { RouteComponentProps } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import IpcService from '../../../IpcService';
 import {
@@ -30,15 +30,8 @@ interface IGroupFormValues {
   config: string;
 }
 
-interface MatchParams {
-  studyName: string;
-  groupName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
-const NewGroup = (props: MatchProps) => {
-  const { history } = props;
+const NewGroup = () => {
+  const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
@@ -88,7 +81,7 @@ const NewGroup = (props: MatchProps) => {
         setLoading(false);
         setProgress(100);
         IpcService.removeAllListeners(responseChannel);
-        history.push(Routes.Group(activeStudy.name, values.name));
+        void navigate(Routes.Group(activeStudy.name, values.name));
         return;
       }
       if (response.state === State.Error) {
@@ -131,7 +124,7 @@ const NewGroup = (props: MatchProps) => {
   };
 
   return (
-    <ActiveStudy routerProps={props} Loader={loader}>
+    <ActiveStudy Loader={loader}>
       <Form
         initialValues={initialValues}
         items={fields}

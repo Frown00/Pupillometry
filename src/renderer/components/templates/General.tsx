@@ -1,10 +1,11 @@
 import styled from 'styled-components';
+import type { ReactElement } from 'react';
 import packageJson from '../../../../package.json';
 import Navbar from '../organisms/navbar/Navbar';
 
 interface IProps {
-  children: (JSX.Element | undefined)[] | JSX.Element;
-  Loader?: JSX.Element | undefined;
+  children: (ReactElement | undefined)[] | ReactElement;
+  Loader?: ReactElement | undefined;
 }
 
 const Main = styled.main`

@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { RecoilRoot } from 'recoil';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../../main/pupillary/configs/recommended.json';
@@ -27,10 +27,16 @@ function renderNewGroup() {
       }}
     >
       <MemoryRouter initialEntries={['/form/Study Alpha/newGroup']}>
-        <Route path="/form/:studyName/newGroup" component={NewGroup} />
-        <Route path="/study/:studyName/:groupName">
-          <div>Group details</div>
-        </Route>
+        <Routes>
+          <Route
+            path="/form/:studyName/newGroup"
+            element={<NewGroup />}
+          />
+          <Route
+            path="/study/:studyName/:groupName"
+            element={<div>Group details</div>}
+          />
+        </Routes>
       </MemoryRouter>
     </RecoilRoot>
   );

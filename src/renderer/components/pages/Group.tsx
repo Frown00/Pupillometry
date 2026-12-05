@@ -1,6 +1,6 @@
 import { Button, Col, Row, Select, Space } from 'antd';
 import { useEffect, useState } from 'react';
-import { RouteComponentProps } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useRecoilState } from 'recoil';
 import { Routes } from '../../routes';
 import { activeGroupState, activeStudyState } from '../../assets/state';
@@ -16,13 +16,6 @@ import IpcService from '../../IpcService';
 import { IStudyRequest } from '../../../ipc/channels/StudyChannel';
 import ButtonGroup from '../molecules/ButtonGroup';
 
-interface MatchParams {
-  studyName: string;
-  groupName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
 function getAllUniqueTasks(respondents: IPupillometryResult[]) {
   const taskNames = new Set<string>();
   for (let i = 0; i < respondents?.length; i += 1) {
@@ -32,15 +25,17 @@ function getAllUniqueTasks(respondents: IPupillometryResult[]) {
   return Array.from(taskNames);
 }
 
-export default function Group(props: MatchProps) {
+export default function Group() {
   const [respondents, setRespondents] = useState<IPupillometryResult[]>([]);
   const [activeStudy, setActiveStudy] = useRecoilState(activeStudyState);
   const [activeGroup, setActiveGroup] = useRecoilState(activeGroupState);
   const [selectedSegment, setSelectedSegment] = useState<string>('');
-  const { match } = props;
-  const { groupName } = match.params;
+  const { studyName, groupName = '' } = useParams<{
+    studyName: string;
+    groupName: string;
+  }>();
   const group = activeStudy.groups.find((g) => g.name === groupName);
-  const studyName = activeStudy.name ?? '';
+  const activeStudyName = activeStudy.name ?? studyName;
 
   useEffect(() => {
     if (group) {
@@ -55,7 +50,7 @@ export default function Group(props: MatchProps) {
       method: 'deleteOne',
       query: {
         select: 'respondent',
-        name: studyName,
+        name: activeStudyName,
         group: groupName,
         respondent: record.name,
       },
@@ -108,10 +103,10 @@ export default function Group(props: MatchProps) {
   );
   // const means = segmentRecord.map((s) => s.mean);
   return (
-    <ActiveStudy routerProps={props}>
+    <ActiveStudy>
       <ButtonGroup>
         <RouteLink
-          to={Routes.AddRespondent(studyName, groupName)}
+          to={Routes.AddRespondent(activeStudyName, groupName)}
           Wrapper={() => <Button type="primary">Add Respondent</Button>}
         />
       </ButtonGroup>

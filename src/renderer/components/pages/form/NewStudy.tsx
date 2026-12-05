@@ -1,7 +1,7 @@
 import { useRecoilState } from 'recoil';
 import { useState } from 'react';
 import { message } from 'antd';
-import type { RouteComponentProps } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { IStudyRequest } from '../../../../ipc/channels/StudyChannel';
 import IpcService from '../../../IpcService';
 import TextItem from '../../molecules/form/TextItem';
@@ -14,10 +14,8 @@ interface IStudyFormValues {
   name: string;
 }
 
-type IProps = RouteComponentProps;
-
-const NewStudy = (props: IProps) => {
-  const { history } = props;
+const NewStudy = () => {
+  const navigate = useNavigate();
   const [configs] = useRecoilState(configsState);
   const [studies] = useRecoilState(studiesState);
   const [isLoading, setLoading] = useState(false);
@@ -49,7 +47,7 @@ const NewStudy = (props: IProps) => {
       if (response.state === State.Done) {
         setLoading(false);
         IpcService.removeAllListeners(responseChannel);
-        history.push(`/study/${values.name}`);
+        void navigate(`/study/${values.name}`);
         return;
       }
       throw new Error('Something went wrong');

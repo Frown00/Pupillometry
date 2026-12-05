@@ -1,8 +1,9 @@
 import { Tabs, Radio, RadioChangeEvent } from 'antd';
 import { useState } from 'react';
+import type { ReactElement } from 'react';
 
 interface IProps {
-  tabPanes: JSX.Element[]; // TabPanes
+  tabPanes: ReactElement[]; // TabPanes
   width: number;
   height: number;
   activeKey?: string;
@@ -42,7 +43,7 @@ export default function SlidingTabs(props: IProps) {
           height: state.mode === 'left' ? Math.max(height, 300) : '',
         }}
       >
-        {tabPanes.map((tab: JSX.Element) => tab)}
+        {tabPanes.map((tab: ReactElement) => tab)}
       </Tabs>
     </div>
   );

@@ -1,7 +1,7 @@
-import { RouteComponentProps } from 'react-router-dom';
 import { Divider, List, Select, Space } from 'antd';
 import { useRecoilState } from 'recoil';
 import { useState } from 'react';
+import type { ReactElement } from 'react';
 import { IPupillometryRequest } from '../../../../ipc/channels/PupillometryChannel';
 import { ChannelNames } from '../../../../ipc/interfaces';
 import IpcService from '../../../IpcService';
@@ -13,15 +13,9 @@ import { activeStudyState, taskGroupsState } from '../../../assets/state';
 import Title from '../../atoms/Title';
 
 const { Option } = Select;
-interface MatchParams {
-  studyName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
 const TaskGroupList = () => {
   const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
-  const groupCards: JSX.Element[] = [];
+  const groupCards: ReactElement[] = [];
 
   const onDelete = (groupName: string, taskGroupName: string) => {
     const tasks = [...taskGroups[groupName]];
@@ -88,7 +82,7 @@ const TaskGroupList = () => {
   );
 };
 
-export default function Export(props: MatchProps) {
+export default function Export() {
   const [taskGroups, setTaskGroupsState] = useRecoilState(taskGroupsState);
   const [activeStudy] = useRecoilState(activeStudyState);
   const [selectedGroupId, setSelectedGroupId] = useState<number>(0);
@@ -121,7 +115,7 @@ export default function Export(props: MatchProps) {
     r.segments.map((s) => taskNames.add(s.name));
   }
   return (
-    <ActiveStudy routerProps={props}>
+    <ActiveStudy>
       <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
         <Title level={2}>Export to Excel File</Title>
         <Space direction="vertical" size="middle" style={{ display: 'flex' }}>

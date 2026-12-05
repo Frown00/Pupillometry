@@ -1,7 +1,7 @@
 import { useRecoilState } from 'recoil';
 import { Select } from 'antd';
 import { useState } from 'react';
-import type { RouteComponentProps } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { unflattenObject } from '../../util/flattenObject';
 import { configsState } from '../../assets/state';
 import ConfigForm, { IConfigFormValues } from '../organisms/ConfigForm';
@@ -15,8 +15,8 @@ import { State } from '../../../ipc/interfaces';
 
 const { Option } = Select;
 
-export default function Config(props: RouteComponentProps) {
-  const { history } = props;
+export default function Config() {
+  const navigate = useNavigate();
   const [selectedConfigName, setSelectedConfigName] = useState('Recommended');
   const [configs] = useRecoilState(configsState);
   const config = configs[selectedConfigName];
@@ -47,7 +47,7 @@ export default function Config(props: RouteComponentProps) {
         return;
       }
       if (response.state === State.Done) {
-        history.push(`/`);
+        void navigate('/');
         return;
       }
       throw new Error('Something went wrong');

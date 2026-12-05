@@ -1,6 +1,6 @@
 /* eslint-disable consistent-return */
 import { useEffect, useState } from 'react';
-import { RouteComponentProps } from 'react-router';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useRecoilState } from 'recoil';
 import { Space } from 'antd';
 import {
@@ -21,17 +21,9 @@ import SegmentedLineGraph from '../organisms/SegmentedLineGraph';
 import { State } from '../../../ipc/interfaces';
 import IpcService from '../../IpcService';
 
-interface MatchParams {
-  studyName: string;
-  groupName: string;
-  respondentName: string;
-}
-
-type MatchProps = RouteComponentProps<MatchParams>;
-
-export default function Respondent(props: MatchProps) {
-  const { match, history } = props;
-  const { respondentName } = match.params;
+export default function Respondent() {
+  const { respondentName = '' } = useParams<{ respondentName: string }>();
+  const navigate = useNavigate();
   const [isLoading, setLoading] = useState(true);
   const [respondent, setRespondent] = useState<IPupillometryResult | null>(
     null
@@ -125,7 +117,7 @@ export default function Respondent(props: MatchProps) {
     </Title>
   );
   return (
-    <ActiveStudy routerProps={props} Loader={loader}>
+    <ActiveStudy Loader={loader}>
       <Space>
         <Title level={2}>{respondentName}</Title>
       </Space>
@@ -137,7 +129,7 @@ export default function Respondent(props: MatchProps) {
             placeholder="Select respondent"
             baseRoute={`/study/${activeStudy.name}/${activeGroup.name}`}
             width={200}
-            history={history}
+            navigate={navigate}
           />
         </Space>
         <Text>Config: {config?.name ?? 'NO CONFIG'}</Text>

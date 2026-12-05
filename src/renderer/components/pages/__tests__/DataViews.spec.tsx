@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { RecoilRoot } from 'recoil';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../main/pupillary/configs/recommended.json';
@@ -80,7 +80,9 @@ describe('study data views', () => {
     render(
       <RecoilRoot>
         <MemoryRouter initialEntries={['/study/Study Alpha']}>
-          <Route path="/study/:studyName" component={Study} />
+          <Routes>
+            <Route path="/study/:studyName" element={<Study />} />
+          </Routes>
         </MemoryRouter>
       </RecoilRoot>
     );
@@ -119,10 +121,12 @@ describe('study data views', () => {
         }}
       >
         <MemoryRouter initialEntries={['/study/Study Alpha/Control']}>
-          <Route
-            path="/study/:studyName/:groupName"
-            component={Group}
-          />
+          <Routes>
+            <Route
+              path="/study/:studyName/:groupName"
+              element={<Group />}
+            />
+          </Routes>
         </MemoryRouter>
       </RecoilRoot>
     );
@@ -151,10 +155,12 @@ describe('study data views', () => {
             '/study/Study Alpha/Control/Participant 1',
           ]}
         >
-          <Route
-            path="/study/:studyName/:groupName/:respondentName"
-            component={Respondent}
-          />
+          <Routes>
+            <Route
+              path="/study/:studyName/:groupName/:respondentName"
+              element={<Respondent />}
+            />
+          </Routes>
         </MemoryRouter>
       </RecoilRoot>
     );

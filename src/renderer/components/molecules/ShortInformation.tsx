@@ -1,9 +1,10 @@
 import { Space } from 'antd';
+import type { ReactElement } from 'react';
 import Text from '../atoms/Text';
 
 interface IProps {
   title: string;
-  content: JSX.Element | string;
+  content: ReactElement | string;
 }
 
 const ShortInformation = (props: IProps) => {

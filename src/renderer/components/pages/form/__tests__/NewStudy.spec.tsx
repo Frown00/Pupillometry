@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { RecoilRoot } from 'recoil';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../../main/pupillary/configs/recommended.json';
@@ -25,10 +25,13 @@ function renderNewStudy() {
       }}
     >
       <MemoryRouter initialEntries={['/form/newStudy']}>
-        <Route path="/form/newStudy" component={NewStudy} />
-        <Route path="/study/:studyName">
-          <div>Study details</div>
-        </Route>
+        <Routes>
+          <Route path="/form/newStudy" element={<NewStudy />} />
+          <Route
+            path="/study/:studyName"
+            element={<div>Study details</div>}
+          />
+        </Routes>
       </MemoryRouter>
     </RecoilRoot>
   );

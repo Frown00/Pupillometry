@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { RecoilRoot } from 'recoil';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import recommendedConfigJson from '../../../../main/pupillary/configs/recommended.json';
@@ -36,10 +36,10 @@ describe('Config', () => {
         }}
       >
         <MemoryRouter initialEntries={['/config']}>
-          <Route path="/config" component={Config} />
-          <Route path="/">
-            <div>Study list</div>
-          </Route>
+          <Routes>
+            <Route path="/config" element={<Config />} />
+            <Route path="/" element={<div>Study list</div>} />
+          </Routes>
         </MemoryRouter>
       </RecoilRoot>
     );

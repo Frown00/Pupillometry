@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { RecoilRoot } from 'recoil';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ChannelNames } from '../../../../../ipc/interfaces';
@@ -34,7 +34,12 @@ describe('Export', () => {
         }}
       >
         <MemoryRouter initialEntries={['/export/study/Study Alpha']}>
-          <Route path="/export/study/:studyName" component={Export} />
+          <Routes>
+            <Route
+              path="/export/study/:studyName"
+              element={<Export />}
+            />
+          </Routes>
         </MemoryRouter>
       </RecoilRoot>
     );
